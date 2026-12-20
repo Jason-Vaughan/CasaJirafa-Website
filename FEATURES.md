@@ -41,6 +41,8 @@ they rot.
 - **French Dictionary** — French translation strings. `src/i18n/fr.json`
 
 ## Server / API
+- **Pricing SSOT & Calculator** — Authoritative seasonal rates, date windows, Puerto Vallarta calendar validation, stay calculator, and email quote formatter. `src/lib/pricing.ts#PRICING_CONFIG`
+- **Pricing Tests** — Unit tests for seasonal boundaries, holiday precedence, multi-season stays, and availability validation. `src/lib/pricing.test.ts`
 - **Robots Generator** — Next.js robots.txt generator. `src/app/robots.ts`
 - **Sitemap Generator** — Next.js sitemap generator. `src/app/sitemap.ts`
 - **Send Inquiry Action** — Server action for sending booking inquiries via email. `src/app/actions/sendInquiry.ts`

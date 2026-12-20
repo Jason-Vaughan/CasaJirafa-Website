@@ -1,0 +1,140 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { sendInquiryAction } from "./sendInquiry";
+import { calculateStayPricing } from "@/lib/pricing";
+
+const sendEmailMock = vi.fn();
+const getBlockedDatesMock = vi.fn();
+
+vi.mock("resend", () => ({
+  Resend: vi.fn().mockImplementation(function () {
+    return {
+      emails: {
+        send: sendEmailMock,
+      },
+    };
+  }),
+}));
+
+vi.mock("@/lib/calendar", () => ({
+  getBlockedDates: (...args: unknown[]) => getBlockedDatesMock(...args),
+}));
+
+describe("sendInquiryAction (Server-Side Quote & Availability Verification)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getBlockedDatesMock.mockResolvedValue([]);
+    sendEmailMock.mockResolvedValue({ data: { id: "msg_123" }, error: null });
+  });
+
+  it("recalculates pricing on the server and sends matching itemized breakdown to both owners and guest", async () => {
+    const expected = calculateStayPricing("2027-11-28", "2027-12-05");
+
+    const formData = new FormData();
+    formData.set("name", "Alex Rivera");
+    formData.set("email", "alex@example.com");
+    formData.set("guests", "3");
+    formData.set("checkin", "2027-11-28");
+    formData.set("checkout", "2027-12-05");
+    formData.set("housekeeping", "yes");
+    formData.set("message", "Excited to visit Vallarta!");
+    formData.set("quotedSubtotalUsd", String(expected.subtotalUsd));
+    formData.set("quotedSignature", expected.quoteSignature);
+
+    const result = await sendInquiryAction(formData);
+
+    expect(result.success).toBe(true);
+    expect(sendEmailMock).toHaveBeenCalledTimes(2);
+
+    const [hostPayload, guestPayload] = sendEmailMock.mock.calls.map(
+      (call) => call[0]
+    );
+
+    // Owner inquiry email checks
+    expect(hostPayload.to).toEqual(["jason@visualworksav.com"]);
+    expect(hostPayload.cc).toEqual(["rosie19.rd@gmail.com"]);
+    expect(hostPayload.text).toContain("Guest Name: Alex Rivera");
+    expect(hostPayload.text).toContain("Guest Email: alex@example.com");
+    expect(hostPayload.text).toContain("Guests: 3 (max 4)");
+    expect(hostPayload.text).toContain("November 28, 2027 (2027-11-28)");
+    expect(hostPayload.text).toContain("December 5, 2027 (2027-12-05)");
+    expect(hostPayload.text).toContain("Duration: 7 nights");
+    expect(hostPayload.text).toContain(
+      "3 nights — Shoulder Season @ $105: $315"
+    );
+    expect(hostPayload.text).toContain("4 nights — High Season @ $125: $500");
+    expect(hostPayload.text).toContain("Accommodation subtotal: $815");
+    expect(hostPayload.text).toContain("Estimated stay cost: $815 USD");
+    expect(hostPayload.text).toContain(
+      "Optional Weekly Housekeeping: Requested (MXN $500"
+    );
+    expect(hostPayload.text).toContain("Excited to visit Vallarta!");
+
+    // Guest confirmation email must include the exact same itemized breakdown
+    expect(guestPayload.to).toEqual(["alex@example.com"]);
+    expect(guestPayload.text).toContain(
+      "3 nights — Shoulder Season @ $105: $315"
+    );
+    expect(guestPayload.text).toContain("4 nights — High Season @ $125: $500");
+    expect(guestPayload.text).toContain("Estimated stay cost: $815 USD");
+    expect(guestPayload.text).toContain(
+      "Optional Weekly Housekeeping: Requested (MXN $500"
+    );
+  });
+
+  it("rejects stale or tampered client totals and returns updated server quote without emailing", async () => {
+    const formData = new FormData();
+    formData.set("name", "Alex Rivera");
+    formData.set("email", "alex@example.com");
+    formData.set("guests", "2");
+    formData.set("checkin", "2027-11-28");
+    formData.set("checkout", "2027-12-05");
+    formData.set("quotedSubtotalUsd", "100"); // tampered / stale client total
+    formData.set("quotedSignature", "stale-signature");
+
+    const result = await sendInquiryAction(formData);
+
+    expect(result.success).toBe(false);
+    expect(result.priceChanged).toBe(true);
+    expect(result.code).toBe("price_changed");
+    expect(result.updatedEstimate?.subtotalUsd).toBe(815);
+    expect(result.updatedEstimate?.estimatedTotalUsd).toBe(815);
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("revalidates live availability on the server and blocks reservations spanning unavailable nights", async () => {
+    getBlockedDatesMock.mockResolvedValue([
+      {
+        start: new Date(Date.UTC(2027, 11, 1, 12, 0, 0)), // Dec 1, 2027
+        end: new Date(Date.UTC(2027, 11, 4, 12, 0, 0)), // Dec 4, 2027
+      },
+    ]);
+
+    const formData = new FormData();
+    formData.set("name", "Alex Rivera");
+    formData.set("email", "alex@example.com");
+    formData.set("guests", "2");
+    formData.set("checkin", "2027-11-28");
+    formData.set("checkout", "2027-12-05");
+
+    const result = await sendInquiryAction(formData);
+
+    expect(result.success).toBe(false);
+    expect(result.code).toBe("unavailable_dates");
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid guest counts exceeding Condo max occupancy", async () => {
+    const formData = new FormData();
+    formData.set("name", "Alex Rivera");
+    formData.set("email", "alex@example.com");
+    formData.set("guests", "5");
+    formData.set("checkin", "2027-11-28");
+    formData.set("checkout", "2027-12-05");
+
+    const result = await sendInquiryAction(formData);
+
+    expect(result.success).toBe(false);
+    expect(result.code).toBe("invalid_guests");
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+});

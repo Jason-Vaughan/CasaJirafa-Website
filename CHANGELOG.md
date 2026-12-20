@@ -5,11 +5,13 @@ All notable changes to CasaJirafa-Website are documented in this file.
 ## [Unreleased]
 
 ### Added
-- Centralized seasonal pricing configuration and multi-season stay calculator in `src/lib/pricing.ts` (Low $85 USD, Shoulder $105 USD, High $125 USD, Holiday $175 USD with holiday precedence and configurable annual Semana Santa dates).
-- Redesigned "Rates & Seasons" section (`src/components/Pricing.tsx`) with guest-friendly seasonal descriptions, transparent stay disclosures, "Book Direct & Save" benefits, and secondary "Book on Airbnb" option (`https://airbnb.com/h/casa-jirafa`).
-- Integrated real-time seasonal stay estimate (night count, per-season rate breakdown, multi-season notice, estimated accommodation subtotal, and non-binding inquiry disclaimer) into `src/components/BookingSection.tsx`.
-- Added value positioning ("More space. More comfort. More Vallarta."), ideal-guest highlights, and complete 13-item property amenities grid to the home page in English, Spanish, and French.
-- Added comprehensive unit and component tests for seasonal date boundaries, holiday overrides, multi-season stays, dictionary invariants, and booking UI estimates.
+- Centralized seasonal pricing configuration and multi-season stay calculator in `src/lib/pricing.ts` (Low $85 USD, Shoulder $105 USD, High $125 USD, Holiday $175 USD with holiday precedence, configurable annual Semana Santa dates, Puerto Vallarta local-date validation, and shared email quote formatting).
+- Redesigned "Rates & Seasons" section (`src/components/Pricing.tsx`) pulling rates and date windows directly from `PRICING_CONFIG`, with guest-friendly seasonal descriptions, transparent stay disclosures, "Book Direct & Save" benefits, and secondary "Book on Airbnb" option (`https://airbnb.com/h/casa-jirafa`).
+- Built live "Your Stay" reservation price calculator directly above the Send Inquiry button in `src/components/BookingSection.tsx` with bidirectionally synchronized calendar and manual date inputs, guest count selector, optional weekly housekeeping preference (MXN $500, unchecked by default and separate from USD subtotal), and server-detected price-change review banner.
+- Enhanced `src/components/AvailabilityCalendar.tsx` and `src/app/globals.css` with Puerto Vallarta local-date past disabling, `excludeDisabled`, checkout-only boundary day selection/styling, and a calendar legend distinguishing Available, Checkout only, and Unavailable dates.
+- Upgraded `src/app/actions/sendInquiry.ts` to revalidate live availability, recalculate seasonal quotes on the server from `PRICING_CONFIG` (never trusting client totals), detect stale quotes before emailing, and include identical itemized breakdowns in both owner inquiry and guest confirmation emails.
+- Added value positioning ("More space. More comfort. More Vallarta."), ideal-guest highlights, and complete 13-item property amenities grid to the home page in English, Spanish, and French, and documented pricing configuration maintenance in `README.md` and `FEATURES.md`.
+- Added comprehensive unit, server-action, and component tests covering every pricing, calendar, synchronization, availability, and email acceptance criterion.
 
 ### Changed
 - Updated property amenity and policy copy across `en.json`, `es.json`, and `fr.json` to reflect the year-round heated pool and optional weekly housekeeping (MXN $500 per service), and removed fixed 15% savings claims.

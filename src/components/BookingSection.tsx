@@ -1,17 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
-import { format } from "date-fns";
-import AvailabilityCalendar from "@/components/AvailabilityCalendar";
+import AvailabilityCalendar, {
+  CalendarLegendLabels,
+} from "@/components/AvailabilityCalendar";
 import { BlockedDateRange } from "@/lib/calendar";
 import { sendInquiryAction } from "@/app/actions/sendInquiry";
 import {
   PRICING_CONFIG,
   SeasonId,
+  StayPricingEstimate,
+  StayValidationErrorCode,
   calculateStayPricing,
+  formatCalendarDate,
   formatMxn,
   formatUsd,
+  formatUsdAmount,
+  getPuertoVallartaTodayIso,
+  toIsoDateString,
+  toLocalNoonDate,
+  validateStayAvailability,
 } from "@/lib/pricing";
 
 const DEFAULT_SEASON_TITLES: Record<SeasonId, string> = {
@@ -31,11 +40,12 @@ interface BookingSectionProps {
 }
 
 /**
- * Interactive booking section combining the live availability calendar,
- * dynamic seasonal pricing estimate, direct reservation inquiry form, and
- * alternative Airbnb booking link.
+ * Interactive direct-booking section combining the live availability calendar,
+ * bidirectionally synchronized check-in/check-out inputs, live "Your Stay"
+ * seasonal pricing summary, optional housekeeping preference, server-verified
+ * inquiry submission, and alternative Airbnb booking link.
  *
- * @param props - Calendar blocked ranges, localized dictionary, and display flags.
+ * @param props - Blocked ranges, localized dictionary, locale, and display flags.
  * @returns Client-rendered booking section.
  */
 export default function BookingSection({
@@ -45,34 +55,105 @@ export default function BookingSection({
   showRates = true,
   seasonTitles = DEFAULT_SEASON_TITLES,
 }: BookingSectionProps) {
-  const [dateRange, setDateRange] = useState<DateRange | undefined>();
+  const [checkinInput, setCheckinInput] = useState("");
+  const [checkoutInput, setCheckoutInput] = useState("");
+  const [guests, setGuests] = useState<number>(2);
+  const [housekeepingRequested, setHousekeepingRequested] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [serverUpdatedEstimate, setServerUpdatedEstimate] =
+    useState<StayPricingEstimate | null>(null);
+  const [priceChangedNotice, setPriceChangedNotice] = useState(false);
 
-  // Format dates for the HTML5 date inputs (YYYY-MM-DD)
-  const checkinValue = dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : "";
-  const checkoutValue = dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : "";
+  const pvTodayIso = getPuertoVallartaTodayIso();
+  const housekeepingFeeFormatted = formatMxn(
+    PRICING_CONFIG.optionalHousekeepingMxn,
+    locale
+  );
 
-  const pricingEstimate =
-    showRates && dateRange?.from && dateRange?.to
-      ? calculateStayPricing(dateRange.from, dateRange.to)
-      : null;
+  // Derive calendar DateRange directly from form date inputs so both stay 100% synchronized
+  const selectedRange: DateRange | undefined = useMemo(() => {
+    const fromDate = checkinInput ? toLocalNoonDate(checkinInput) : undefined;
+    const toDate = checkoutInput ? toLocalNoonDate(checkoutInput) : undefined;
+    const validFrom =
+      fromDate && !Number.isNaN(fromDate.getTime()) ? fromDate : undefined;
+    const validTo =
+      toDate && !Number.isNaN(toDate.getTime()) ? toDate : undefined;
+
+    if (!validFrom && !validTo) return undefined;
+    return { from: validFrom, to: validTo };
+  }, [checkinInput, checkoutInput]);
+
+  // Live availability & date-range validation
+  const validation = useMemo(() => {
+    if (!checkinInput || !checkoutInput) return null;
+    return validateStayAvailability(checkinInput, checkoutInput, blockedDates, {
+      todayIso: pvTodayIso,
+    });
+  }, [checkinInput, checkoutInput, blockedDates, pvTodayIso]);
+
+  // Live seasonal pricing calculation (or server-refreshed estimate after price change)
+  const activeEstimate: StayPricingEstimate | null = useMemo(() => {
+    if (!showRates || !validation || !validation.valid) return null;
+    if (
+      serverUpdatedEstimate &&
+      serverUpdatedEstimate.checkInIso === validation.checkInIso &&
+      serverUpdatedEstimate.checkOutIso === validation.checkOutIso
+    ) {
+      return serverUpdatedEstimate;
+    }
+    return calculateStayPricing(validation.checkInIso, validation.checkOutIso);
+  }, [showRates, validation, serverUpdatedEstimate]);
 
   const estimateCopy = dict.estimate ?? {
-    title: "Estimated Direct-Booking Breakdown",
+    heading: "YOUR STAY",
     selectPrompt:
-      "Select your check-in and check-out dates on the calendar to preview your nightly seasonal rate breakdown.",
+      "Select your check-in and check-out dates on the calendar (or enter them above) to see your live itemized price breakdown.",
+    checkinLabel: "Check-in:",
+    checkoutLabel: "Check-out:",
+    durationLabel: "Duration:",
     nightSingular: "night",
     nightPlural: "nights",
-    subtotalLabel: "Estimated Accommodation Subtotal",
-    additionalChargesLabel: "Confirmed Additional Charges",
-    multiSeasonNote:
-      "Your selected dates span multiple seasons; each night is priced at its applicable seasonal rate.",
-    scopeNote:
-      "Accommodation estimate for the entire condo (up to 4 registered guests). Optional weekly housekeeping is available for MXN $500 per service.",
+    subtotalLabel: "Accommodation subtotal",
+    estimatedTotalLabel: "Estimated stay cost",
+    additionalChargesLabel: "Configured taxes & fees",
+    entireCondoNote:
+      "Rates are for the entire condo, accommodating up to four guests.",
+    housekeepingInfoPrefix: "Optional weekly housekeeping is available for ",
+    housekeepingInfoSuffix: " per service.",
+    housekeepingCheckboxLabel:
+      "Add note: I'm interested in optional weekly housekeeping",
+    housekeepingSelectedNote:
+      "Optional weekly housekeeping requested (billed separately from USD accommodation subtotal).",
+    priceChangedBanner:
+      "Pricing has been updated since you loaded this quote. Please review the updated total below and click Send Inquiry to submit.",
     inquiryDisclaimer:
-      "Submitting a reservation inquiry does not constitute a confirmed booking. We will verify availability and confirm all reservation details directly with you.",
+      "This is a reservation inquiry, not a confirmed booking. Final pricing and availability are subject to owner confirmation.",
+  };
+
+  const validationCopy: Record<StayValidationErrorCode, string> = {
+    invalid_dates:
+      dict.validation?.invalidDates ??
+      "Please enter valid check-in and check-out dates.",
+    past_date:
+      dict.validation?.pastDate ??
+      "Check-in date cannot be in the past (Puerto Vallarta local time).",
+    reversed_dates:
+      dict.validation?.reversedDates ??
+      "Check-out date must be after the check-in date.",
+    min_stay:
+      dict.validation?.minStay ??
+      `Minimum stay is ${PRICING_CONFIG.minNights} night(s).`,
+    unavailable_dates:
+      dict.validation?.unavailableDates ??
+      "Selected dates include unavailable nights. Please choose available dates.",
+  };
+
+  const calendarLegend: CalendarLegendLabels = dict.calendarLegend ?? {
+    available: "Available",
+    unavailable: "Unavailable",
+    checkoutOnly: "Checkout only",
   };
 
   const airbnbCopy = dict.airbnbAlternative ?? {
@@ -80,24 +161,72 @@ export default function BookingSection({
     cta: "Book on Airbnb",
   };
 
+  const guestsLabel = dict.labels?.guests ?? "Number of Guests";
+  const guestOptionSingular = dict.labels?.guestSingular ?? "guest";
+  const guestOptionPlural = dict.labels?.guestPlural ?? "guests";
+
   /**
    * Formats a localized singular/plural night count label.
    *
    * @param count - Number of nights.
-   * @returns Formatted label (e.g. "1 night" or "5 nights").
+   * @returns Formatted label (e.g. "1 night" or "7 nights").
    */
   const formatNightCount = (count: number): string =>
     `${count} ${count === 1 ? estimateCopy.nightSingular : estimateCopy.nightPlural}`;
 
   /**
-   * Submits the guest's direct reservation inquiry via Server Action.
+   * Synchronizes calendar range selection into the editable form date inputs.
+   *
+   * @param range - Newly selected DateRange from AvailabilityCalendar.
+   */
+  const handleCalendarSelect = (range: DateRange | undefined) => {
+    setCheckinInput(range?.from ? toIsoDateString(range.from) : "");
+    setCheckoutInput(range?.to ? toIsoDateString(range.to) : "");
+    setServerUpdatedEstimate(null);
+    setPriceChangedNotice(false);
+    setStatusMsg("");
+  };
+
+  /**
+   * Handles manual editing of the check-in date input and syncs the calendar.
+   *
+   * @param value - New YYYY-MM-DD value from the check-in input.
+   */
+  const handleCheckinChange = (value: string) => {
+    setCheckinInput(value);
+    setServerUpdatedEstimate(null);
+    setPriceChangedNotice(false);
+    setStatusMsg("");
+  };
+
+  /**
+   * Handles manual editing of the check-out date input and syncs the calendar.
+   *
+   * @param value - New YYYY-MM-DD value from the check-out input.
+   */
+  const handleCheckoutChange = (value: string) => {
+    setCheckoutInput(value);
+    setServerUpdatedEstimate(null);
+    setPriceChangedNotice(false);
+    setStatusMsg("");
+  };
+
+  /**
+   * Submits the guest's direct reservation inquiry to the server action,
+   * handling availability errors and server-detected price updates gracefully.
    *
    * @param e - Form submission event.
    */
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!checkinValue || !checkoutValue) {
+    if (!checkinInput || !checkoutInput) {
       alert(dict.messages.noDates);
+      return;
+    }
+
+    if (validation && !validation.valid) {
+      setIsSuccess(false);
+      setStatusMsg(validationCopy[validation.code]);
       return;
     }
 
@@ -106,9 +235,15 @@ export default function BookingSection({
     setIsSuccess(false);
 
     const formData = new FormData(e.currentTarget);
-    // ensure checkin/checkout get included since they are readOnly but we need them in formData
-    formData.set("checkin", checkinValue);
-    formData.set("checkout", checkoutValue);
+    formData.set("checkin", checkinInput);
+    formData.set("checkout", checkoutInput);
+    formData.set("guests", String(guests));
+    formData.set("housekeeping", housekeepingRequested ? "yes" : "no");
+
+    if (activeEstimate) {
+      formData.set("quotedSubtotalUsd", String(activeEstimate.subtotalUsd));
+      formData.set("quotedSignature", activeEstimate.quoteSignature);
+    }
 
     try {
       const result = await sendInquiryAction(formData);
@@ -117,10 +252,20 @@ export default function BookingSection({
         setIsSuccess(true);
         setStatusMsg(dict.messages.success);
         (e.target as HTMLFormElement).reset();
-        setDateRange(undefined);
+        setCheckinInput("");
+        setCheckoutInput("");
+        setGuests(2);
+        setHousekeepingRequested(false);
+        setServerUpdatedEstimate(null);
+        setPriceChangedNotice(false);
+      } else if (result.priceChanged && result.updatedEstimate) {
+        setIsSuccess(false);
+        setServerUpdatedEstimate(result.updatedEstimate);
+        setPriceChangedNotice(true);
+        setStatusMsg(estimateCopy.priceChangedBanner);
       } else {
         setIsSuccess(false);
-        setStatusMsg(dict.messages.error + result.error);
+        setStatusMsg(dict.messages.error + (result.error ?? ""));
       }
     } catch {
       setIsSuccess(false);
@@ -129,6 +274,11 @@ export default function BookingSection({
       setIsPending(false);
     }
   };
+
+  const guestOptions = Array.from(
+    { length: PRICING_CONFIG.maxGuests },
+    (_, i) => i + 1
+  );
 
   return (
     <section id="book" className="py-24 bg-stone-900 text-white scroll-mt-20">
@@ -141,103 +291,19 @@ export default function BookingSection({
         </div>
 
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-8 justify-between items-start">
-          <div className="w-full lg:w-7/12 flex flex-col items-center lg:items-start gap-6">
+          <div className="w-full lg:w-7/12 flex justify-center lg:justify-start">
             <AvailabilityCalendar
               blockedRanges={blockedDates}
-              selectedRange={dateRange}
-              onSelectRange={setDateRange}
+              selectedRange={selectedRange}
+              onSelectRange={handleCalendarSelect}
+              legendLabels={calendarLegend}
             />
-
-            {/* Seasonal Pricing Estimate Panel */}
-            {showRates && (
-              <div
-                aria-live="polite"
-                className="w-full rounded-2xl border border-stone-700 bg-stone-800/80 p-6 shadow-md"
-              >
-                <div className="flex items-center justify-between gap-4 border-b border-stone-700 pb-3">
-                  <h3 className="text-base font-semibold text-white">
-                    {estimateCopy.title}
-                  </h3>
-                  {pricingEstimate && pricingEstimate.nights > 0 && (
-                    <span className="rounded-full bg-[#c54b34]/20 px-3 py-0.5 text-xs font-semibold text-[#f39c8a]">
-                      {formatNightCount(pricingEstimate.nights)}
-                    </span>
-                  )}
-                </div>
-
-                {pricingEstimate && pricingEstimate.nights > 0 ? (
-                  <div className="mt-4 space-y-4">
-                    <ul className="space-y-2 text-sm text-stone-200">
-                      {pricingEstimate.breakdown.map((item) => (
-                        <li
-                          key={item.seasonId}
-                          className="flex items-center justify-between gap-4"
-                        >
-                          <span>
-                            {seasonTitles[item.seasonId]} ·{" "}
-                            {formatNightCount(item.nights)} ×{" "}
-                            {formatUsd(item.nightlyRateUsd, locale)}
-                          </span>
-                          <span className="font-medium text-white">
-                            {formatUsd(item.subtotalUsd, locale)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {pricingEstimate.isMultiSeason && (
-                      <p className="text-xs text-stone-300">
-                        {estimateCopy.multiSeasonNote}
-                      </p>
-                    )}
-
-                    {pricingEstimate.additionalCharges.length > 0 && (
-                      <div className="border-t border-stone-700 pt-3 space-y-1.5 text-sm text-stone-200">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
-                          {estimateCopy.additionalChargesLabel}
-                        </p>
-                        {pricingEstimate.additionalCharges.map((charge) => (
-                          <div
-                            key={charge.id}
-                            className="flex items-center justify-between gap-4"
-                          >
-                            <span>{charge.label}</span>
-                            <span className="font-medium text-white">
-                              {charge.currency === "MXN"
-                                ? formatMxn(charge.amount, locale)
-                                : formatUsd(charge.amount, locale)}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between gap-4 border-t border-stone-700 pt-3">
-                      <span className="text-sm font-semibold text-white">
-                        {estimateCopy.subtotalLabel}
-                      </span>
-                      <span className="text-xl font-bold text-white">
-                        {formatUsd(pricingEstimate.subtotalUsd, locale)}
-                      </span>
-                    </div>
-
-                    <p className="text-xs leading-relaxed text-stone-400">
-                      {estimateCopy.scopeNote}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="mt-3 text-sm text-stone-300">
-                    {estimateCopy.selectPrompt}
-                  </p>
-                )}
-              </div>
-            )}
           </div>
 
-          <div className="w-full lg:w-5/12 bg-stone-800 p-8 rounded-2xl shadow-lg border border-stone-700">
+          <div className="w-full lg:w-5/12 bg-stone-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-stone-700">
             <h3 className="text-2xl font-bold mb-6">{dict.formTitle}</h3>
-            <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="name"
@@ -271,7 +337,8 @@ export default function BookingSection({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="checkin"
@@ -283,9 +350,11 @@ export default function BookingSection({
                     type="date"
                     id="checkin"
                     name="checkin"
-                    value={checkinValue}
-                    readOnly
-                    className="mt-2 block w-full rounded-md border-0 py-2 px-3 bg-stone-900 text-white shadow-sm ring-1 ring-inset ring-stone-700 focus:ring-2 focus:ring-inset focus:ring-[#c54b34] sm:text-sm sm:leading-6 opacity-70 cursor-not-allowed"
+                    min={pvTodayIso}
+                    value={checkinInput}
+                    onChange={(e) => handleCheckinChange(e.target.value)}
+                    disabled={isPending}
+                    className="mt-2 block w-full rounded-md border-0 py-2 px-3 bg-stone-900 text-white shadow-sm ring-1 ring-inset ring-stone-700 focus:ring-2 focus:ring-inset focus:ring-[#c54b34] sm:text-sm sm:leading-6"
                   />
                 </div>
                 <div>
@@ -299,12 +368,68 @@ export default function BookingSection({
                     type="date"
                     id="checkout"
                     name="checkout"
-                    value={checkoutValue}
-                    readOnly
-                    className="mt-2 block w-full rounded-md border-0 py-2 px-3 bg-stone-900 text-white shadow-sm ring-1 ring-inset ring-stone-700 focus:ring-2 focus:ring-inset focus:ring-[#c54b34] sm:text-sm sm:leading-6 opacity-70 cursor-not-allowed"
+                    min={checkinInput || pvTodayIso}
+                    value={checkoutInput}
+                    onChange={(e) => handleCheckoutChange(e.target.value)}
+                    disabled={isPending}
+                    className="mt-2 block w-full rounded-md border-0 py-2 px-3 bg-stone-900 text-white shadow-sm ring-1 ring-inset ring-stone-700 focus:ring-2 focus:ring-inset focus:ring-[#c54b34] sm:text-sm sm:leading-6"
                   />
                 </div>
               </div>
+
+              <div>
+                <label
+                  htmlFor="guests"
+                  className="block text-sm font-medium text-stone-300"
+                >
+                  {guestsLabel}
+                </label>
+                <select
+                  id="guests"
+                  name="guests"
+                  value={guests}
+                  onChange={(e) => setGuests(Number(e.target.value))}
+                  disabled={isPending}
+                  className="mt-2 block w-full rounded-md border-0 py-2 px-3 bg-stone-900 text-white shadow-sm ring-1 ring-inset ring-stone-700 focus:ring-2 focus:ring-inset focus:ring-[#c54b34] sm:text-sm sm:leading-6"
+                >
+                  {guestOptions.map((count) => (
+                    <option key={count} value={count}>
+                      {count}{" "}
+                      {count === 1 ? guestOptionSingular : guestOptionPlural}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Optional Weekly Housekeeping Preference (unchecked by default, separate from USD subtotal) */}
+              <div className="rounded-xl border border-stone-700/80 bg-stone-900/60 p-4">
+                <p className="text-xs text-stone-300">
+                  {estimateCopy.housekeepingInfoPrefix}
+                  <strong className="font-semibold text-white">
+                    {housekeepingFeeFormatted}
+                  </strong>
+                  {estimateCopy.housekeepingInfoSuffix}
+                </p>
+                <label
+                  htmlFor="housekeeping"
+                  className="mt-3 flex items-start gap-2.5 text-sm text-stone-200 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    id="housekeeping"
+                    name="housekeeping"
+                    checked={housekeepingRequested}
+                    onChange={(e) => setHousekeepingRequested(e.target.checked)}
+                    disabled={isPending}
+                    className="mt-0.5 h-4 w-4 rounded border-stone-600 bg-stone-800 text-[#c54b34] focus:ring-[#c54b34]"
+                  />
+                  <span>
+                    {estimateCopy.housekeepingCheckboxLabel} (
+                    {housekeepingFeeFormatted})
+                  </span>
+                </label>
+              </div>
+
               <div>
                 <label
                   htmlFor="message"
@@ -315,14 +440,163 @@ export default function BookingSection({
                 <textarea
                   id="message"
                   name="message"
-                  rows={4}
+                  rows={3}
                   className="mt-2 block w-full rounded-md border-0 py-2 px-3 bg-stone-900 text-white shadow-sm ring-1 ring-inset ring-stone-700 focus:ring-2 focus:ring-inset focus:ring-[#c54b34] sm:text-sm sm:leading-6"
                   placeholder={dict.placeholders.message}
                   disabled={isPending}
                 ></textarea>
               </div>
 
-              {statusMsg && (
+              {/* YOUR STAY Reservation Summary — Immediately Above Send Inquiry Button */}
+              {showRates && (
+                <div
+                  aria-live="polite"
+                  data-testid="your-stay-summary"
+                  className="rounded-xl border border-stone-600 bg-stone-900/90 p-5 shadow-inner"
+                >
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#f39c8a]">
+                    {estimateCopy.heading}
+                  </h4>
+
+                  {validation && !validation.valid ? (
+                    <p
+                      role="alert"
+                      className="mt-3 rounded-lg bg-red-950/70 border border-red-800/70 px-3.5 py-2.5 text-sm text-red-200"
+                    >
+                      {validationCopy[validation.code]}
+                    </p>
+                  ) : activeEstimate && activeEstimate.nights > 0 ? (
+                    <div className="mt-3 space-y-4">
+                      {priceChangedNotice && (
+                        <div
+                          role="alert"
+                          className="rounded-lg bg-amber-950/70 border border-amber-600/60 px-3.5 py-2.5 text-xs text-amber-200"
+                        >
+                          {estimateCopy.priceChangedBanner}
+                        </div>
+                      )}
+
+                      <dl className="space-y-1 text-sm text-stone-200">
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-stone-400">
+                            {estimateCopy.checkinLabel}
+                          </dt>
+                          <dd className="font-medium text-white">
+                            {formatCalendarDate(
+                              activeEstimate.checkInIso,
+                              locale
+                            )}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-stone-400">
+                            {estimateCopy.checkoutLabel}
+                          </dt>
+                          <dd className="font-medium text-white">
+                            {formatCalendarDate(
+                              activeEstimate.checkOutIso,
+                              locale
+                            )}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-stone-400">
+                            {estimateCopy.durationLabel}
+                          </dt>
+                          <dd className="font-medium text-white">
+                            {formatNightCount(activeEstimate.nights)}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <ul className="space-y-2 border-t border-stone-700/80 pt-3 text-sm text-stone-200">
+                        {activeEstimate.breakdown.map((item) => (
+                          <li
+                            key={item.seasonId}
+                            className="flex items-baseline justify-between gap-3"
+                          >
+                            <span>
+                              {formatNightCount(item.nights)} —{" "}
+                              {seasonTitles[item.seasonId]} @{" "}
+                              {formatUsdAmount(item.nightlyRateUsd, locale)}
+                            </span>
+                            <span className="font-medium text-white tabular-nums">
+                              {formatUsdAmount(item.subtotalUsd, locale)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="border-t border-stone-700 pt-3 space-y-2">
+                        <div className="flex items-baseline justify-between gap-3 text-sm text-stone-300">
+                          <span>{estimateCopy.subtotalLabel}</span>
+                          <span className="font-medium text-white tabular-nums">
+                            {formatUsdAmount(activeEstimate.subtotalUsd, locale)}
+                          </span>
+                        </div>
+
+                        {activeEstimate.additionalCharges.length > 0 && (
+                          <div className="space-y-1.5 pt-1 text-sm text-stone-300">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
+                              {estimateCopy.additionalChargesLabel}
+                            </p>
+                            {activeEstimate.additionalCharges.map((charge) => (
+                              <div
+                                key={charge.id}
+                                className="flex items-baseline justify-between gap-3"
+                              >
+                                <span>{charge.label}</span>
+                                <span className="font-medium text-white tabular-nums">
+                                  {charge.currency === "MXN"
+                                    ? formatMxn(charge.amount, locale)
+                                    : formatUsd(charge.amount, locale)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-baseline justify-between gap-3 pt-2 border-t border-stone-700/80">
+                          <span className="text-base font-semibold text-white">
+                            {estimateCopy.estimatedTotalLabel}
+                          </span>
+                          <span
+                            data-testid="estimated-stay-total"
+                            className="text-2xl font-bold text-white tabular-nums"
+                          >
+                            {formatUsd(
+                              activeEstimate.estimatedTotalUsd,
+                              locale
+                            )}
+                          </span>
+                        </div>
+                      </div>
+
+                      {housekeepingRequested && (
+                        <p className="text-xs text-amber-200/90">
+                          {estimateCopy.housekeepingSelectedNote}
+                        </p>
+                      )}
+
+                      <div className="space-y-1.5 pt-2 border-t border-stone-800 text-xs leading-relaxed text-stone-400">
+                        <p>{estimateCopy.entireCondoNote}</p>
+                        <p>{estimateCopy.inquiryDisclaimer}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2.5 space-y-2">
+                      <p className="text-sm text-stone-300">
+                        {estimateCopy.selectPrompt}
+                      </p>
+                      <p className="text-xs text-stone-400">
+                        {estimateCopy.inquiryDisclaimer}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {statusMsg && !priceChangedNotice && (
                 <div
                   className={`p-3 rounded-md text-sm ${
                     isSuccess
@@ -336,15 +610,11 @@ export default function BookingSection({
 
               <button
                 type="submit"
-                disabled={isPending}
-                className="mt-2 rounded-md bg-[#c54b34] px-3.5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#a63f2b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isPending || Boolean(validation && !validation.valid)}
+                className="rounded-md bg-[#c54b34] px-3.5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#a63f2b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isPending ? dict.button.sending : dict.button.idle}
               </button>
-
-              <p className="text-xs leading-relaxed text-stone-400">
-                {estimateCopy.inquiryDisclaimer}
-              </p>
             </form>
 
             {/* Alternative Booking via Airbnb */}

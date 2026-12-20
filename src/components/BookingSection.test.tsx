@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import BookingSection from "./BookingSection";
+import { calculateStayPricing } from "@/lib/pricing";
+
+const sendInquiryActionMock = vi.fn();
+
+vi.mock("@/app/actions/sendInquiry", () => ({
+  sendInquiryAction: (...args: unknown[]) => sendInquiryActionMock(...args),
+}));
 
 // Mock matchMedia which is required by react-day-picker
 Object.defineProperty(window, "matchMedia", {
@@ -25,8 +32,11 @@ const mockDict = {
   labels: {
     name: "Name",
     email: "Email",
-    checkin: "Checkin",
-    checkout: "Checkout",
+    checkin: "Check-in",
+    checkout: "Check-out",
+    guests: "Number of Guests (max 4)",
+    guestSingular: "guest",
+    guestPlural: "guests",
     message: "Message",
   },
   placeholders: {
@@ -44,8 +54,9 @@ const mockDict = {
   },
 };
 
-describe("BookingSection", () => {
+describe("BookingSection (Live Reservation Price Calculator)", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.spyOn(window, "alert").mockImplementation(() => {});
   });
 
@@ -57,7 +68,6 @@ describe("BookingSection", () => {
     const user = userEvent.setup();
     render(<BookingSection blockedDates={[]} dict={mockDict} />);
 
-    // Fill required HTML5 fields to pass validation
     const nameInput = screen.getByLabelText(/Name/i);
     const emailInput = screen.getByLabelText(/Email/i);
 
@@ -72,12 +82,19 @@ describe("BookingSection", () => {
     );
   });
 
-  it("renders non-binding inquiry disclaimer and Airbnb booking link", () => {
+  it("renders YOUR STAY summary, housekeeping note (unchecked by default), and Airbnb link", () => {
     render(<BookingSection blockedDates={[]} dict={mockDict} />);
 
+    expect(screen.getByTestId("your-stay-summary")).toBeInTheDocument();
     expect(
-      screen.getByText(/does not constitute a confirmed booking/i)
+      screen.getByText(/This is a reservation inquiry, not a confirmed booking/i)
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Optional weekly housekeeping is available for/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/optional weekly housekeeping/i)
+    ).not.toBeChecked();
 
     const airbnbLink = screen.getByRole("link", { name: /Book on Airbnb/i });
     expect(airbnbLink).toHaveAttribute(
@@ -88,9 +105,9 @@ describe("BookingSection", () => {
     expect(airbnbLink).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("displays seasonal breakdown and subtotal when selecting dates spanning multiple seasons", async () => {
+  it("synchronizes calendar selection into form inputs and shows live itemized breakdown without requiring name/email", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    vi.setSystemTime(new Date(2026, 4, 15)); // May 15, 2026 (shows May & June)
+    vi.setSystemTime(new Date(2027, 10, 15)); // Nov 15, 2027 (shows Nov & Dec 2027)
 
     const user = userEvent.setup({
       advanceTimers: vi.advanceTimersByTime,
@@ -98,28 +115,121 @@ describe("BookingSection", () => {
 
     render(<BookingSection blockedDates={[]} dict={mockDict} locale="en" />);
 
-    // Select May 30 (Shoulder: $105) through June 3 (checkout) => 2 Shoulder + 2 Low ($85) = $380 USD
-    const may30Buttons = screen
-      .getAllByRole("button", { name: /May 30/i })
+    const nov28Buttons = screen
+      .getAllByRole("button", { name: /November 28/i })
       .filter((btn) => !btn.hasAttribute("disabled"));
-    const june3Buttons = screen
-      .getAllByRole("button", { name: /June 3/i })
+    const dec5Buttons = screen
+      .getAllByRole("button", { name: /December 5/i })
       .filter((btn) => !btn.hasAttribute("disabled"));
 
-    expect(may30Buttons.length).toBeGreaterThan(0);
-    expect(june3Buttons.length).toBeGreaterThan(0);
+    await user.click(nov28Buttons[0]);
+    await user.click(dec5Buttons[0]);
 
-    await user.click(may30Buttons[0]);
-    await user.click(june3Buttons[0]);
+    // Form date inputs are automatically populated
+    expect(screen.getByLabelText(/Check-in/i)).toHaveValue("2027-11-28");
+    expect(screen.getByLabelText(/Check-out/i)).toHaveValue("2027-12-05");
+
+    // YOUR STAY summary renders exact breakdown without requiring name/email
+    expect(screen.getByText("November 28, 2027")).toBeInTheDocument();
+    expect(screen.getByText("December 5, 2027")).toBeInTheDocument();
+    expect(screen.getByText("7 nights")).toBeInTheDocument();
+    expect(
+      screen.getByText(/3 nights — Shoulder Season @ \$105/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/4 nights — High Season @ \$125/i)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
+      "$815 USD"
+    );
+  });
+
+  it("recalculates immediately when dates are manually edited and blocks unavailable date ranges", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2027, 10, 1)); // Nov 1, 2027
+
+    const blockedDates = [
+      {
+        start: new Date(Date.UTC(2027, 11, 2, 12, 0, 0)), // Dec 2, 2027
+        end: new Date(Date.UTC(2027, 11, 4, 12, 0, 0)), // Dec 4, 2027
+      },
+    ];
+
+    render(
+      <BookingSection blockedDates={blockedDates} dict={mockDict} locale="en" />
+    );
+
+    const checkinInput = screen.getByLabelText(/Check-in/i);
+    const checkoutInput = screen.getByLabelText(/Check-out/i);
+
+    // Valid checkout on Dec 2 (first morning of blocked range): Nov 28 -> Dec 2 = 3 Shoulder + 1 High = $440 USD
+    fireEvent.change(checkinInput, { target: { value: "2027-11-28" } });
+    fireEvent.change(checkoutInput, { target: { value: "2027-12-02" } });
 
     expect(screen.getByText("4 nights")).toBeInTheDocument();
+    expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
+      "$440 USD"
+    );
+
+    // Checking housekeeping must NOT alter the USD accommodation subtotal
+    const housekeepingCheckbox = screen.getByLabelText(
+      /optional weekly housekeeping/i
+    );
+    fireEvent.click(housekeepingCheckbox);
+    expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
+      "$440 USD"
+    );
+
+    // Manually extending checkout past unavailable night Dec 2 triggers inline validation & disables submit
+    fireEvent.change(checkoutInput, { target: { value: "2027-12-05" } });
     expect(
-      screen.getByText(/Shoulder Season · 2 nights × \$105 USD/i)
+      screen.getByText(/Selected dates include unavailable nights/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Low Season · 2 nights × \$85 USD/i)
+      screen.getByRole("button", { name: /Send Inquiry/i })
+    ).toBeDisabled();
+  });
+
+  it("displays updated server quote for guest review if pricing changed before submission", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2027, 10, 1));
+
+    const updatedEstimate = {
+      ...calculateStayPricing("2027-11-28", "2027-12-05"),
+      subtotalUsd: 890,
+      estimatedTotalUsd: 890,
+    };
+
+    sendInquiryActionMock.mockResolvedValueOnce({
+      success: false,
+      priceChanged: true,
+      code: "price_changed",
+      updatedEstimate,
+      error: "Pricing changed",
+    });
+
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime,
+    });
+
+    render(<BookingSection blockedDates={[]} dict={mockDict} locale="en" />);
+
+    fireEvent.change(screen.getByLabelText(/Check-in/i), {
+      target: { value: "2027-11-28" },
+    });
+    fireEvent.change(screen.getByLabelText(/Check-out/i), {
+      target: { value: "2027-12-05" },
+    });
+    await user.type(screen.getByLabelText(/Name/i), "Alex Rivera");
+    await user.type(screen.getByLabelText(/Email/i), "alex@example.com");
+
+    await user.click(screen.getByRole("button", { name: /Send Inquiry/i }));
+
+    expect(
+      await screen.findByText(/Pricing has been updated/i)
     ).toBeInTheDocument();
-    expect(screen.getByText("$380 USD")).toBeInTheDocument();
-    expect(screen.getByText(/span multiple seasons/i)).toBeInTheDocument();
+    expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
+      "$890 USD"
+    );
   });
 });

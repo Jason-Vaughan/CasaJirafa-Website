@@ -20,6 +20,24 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Updating Direct-Booking Pricing & Seasons
+
+All seasonal nightly rates, seasonal date windows, annual Semana Santa dates, minimum-stay policies, optional housekeeping pricing, and confirmed additional charges are maintained in a single source of truth:
+
+- **Configuration file:** `src/lib/pricing.ts` (`PRICING_CONFIG`)
+
+Updating `PRICING_CONFIG` automatically updates:
+1. The public **Rates & Seasons** section (`src/components/Pricing.tsx`) and starting-rate callout (`src/app/[locale]/page.tsx`).
+2. The live **"Your Stay"** reservation calculator (`src/components/BookingSection.tsx`).
+3. Live availability and minimum-stay validation (`src/components/AvailabilityCalendar.tsx` and `src/app/actions/sendInquiry.ts`).
+4. Server-recalculated quotes embedded in both the owner inquiry email and guest confirmation email (`src/app/actions/sendInquiry.ts`).
+
+To update rates or dates:
+- **Nightly rates & date windows:** Edit `PRICING_CONFIG.seasons.{low,shoulder,high,holiday}` (`nightlyRateUsd` and `dateWindows`). Holiday rates automatically override standard seasonal rates.
+- **Semana Santa:** Add or adjust yearly `{ start: "YYYY-MM-DD", end: "YYYY-MM-DD" }` entries in `PRICING_CONFIG.semanaSantaRanges`.
+- **Minimum stay:** Adjust `PRICING_CONFIG.minNights`.
+- **Confirmed taxes or mandatory fees:** Add entries to `PRICING_CONFIG.additionalCharges` once confirmed by the owners.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

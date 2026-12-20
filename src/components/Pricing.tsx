@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getDictionary, Locale } from "@/i18n/dictionaries";
 import {
   PRICING_CONFIG,
+  formatSeasonDateSummary,
   formatUsd,
   getOrderedSeasons,
 } from "@/lib/pricing";
@@ -74,7 +75,7 @@ export default async function Pricing() {
                   </div>
 
                   <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-                    {copy.dates}
+                    {formatSeasonDateSummary(season, locale)}
                   </p>
 
                   <div className="mt-5 flex items-baseline gap-1.5">

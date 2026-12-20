@@ -279,6 +279,9 @@
       "email": "Email",
       "checkin": "Check-in",
       "checkout": "Check-out",
+      "guests": "Number of Guests (max 4)",
+      "guestSingular": "guest",
+      "guestPlural": "guests",
       "message": "Message"
     },
     "placeholders": {
@@ -294,16 +297,36 @@
       "unexpected": "An unexpected error occurred. Please try again.",
       "noDates": "Please select your desired dates on the calendar first!"
     },
+    "calendarLegend": {
+      "available": "Available",
+      "unavailable": "Unavailable",
+      "checkoutOnly": "Checkout only"
+    },
+    "validation": {
+      "invalidDates": "Please enter valid check-in and check-out dates.",
+      "pastDate": "Check-in date cannot be in the past (Puerto Vallarta local time).",
+      "reversedDates": "Check-out date must be after the check-in date.",
+      "minStay": "Your stay does not meet the minimum night requirement.",
+      "unavailableDates": "Selected dates include unavailable nights. Please choose available dates."
+    },
     "estimate": {
-      "title": "Estimated Direct-Booking Breakdown",
-      "selectPrompt": "Select your check-in and check-out dates on the calendar to preview your nightly seasonal rate breakdown.",
+      "heading": "YOUR STAY",
+      "selectPrompt": "Select your check-in and check-out dates on the calendar (or enter them above) to see your live itemized price breakdown.",
+      "checkinLabel": "Check-in:",
+      "checkoutLabel": "Check-out:",
+      "durationLabel": "Duration:",
       "nightSingular": "night",
       "nightPlural": "nights",
-      "subtotalLabel": "Estimated Accommodation Subtotal",
-      "additionalChargesLabel": "Confirmed Additional Charges",
-      "multiSeasonNote": "Your selected dates span multiple seasons; each night is priced at its applicable seasonal rate.",
-      "scopeNote": "Accommodation estimate for the entire condo (up to 4 registered guests). Optional weekly housekeeping is available for MXN $500 per service.",
-      "inquiryDisclaimer": "Submitting a reservation inquiry does not constitute a confirmed booking. We will verify availability and confirm all reservation details directly with you."
+      "subtotalLabel": "Accommodation subtotal",
+      "estimatedTotalLabel": "Estimated stay cost",
+      "additionalChargesLabel": "Configured taxes & fees",
+      "entireCondoNote": "Rates are for the entire condo, accommodating up to four guests.",
+      "housekeepingInfoPrefix": "Optional weekly housekeeping is available for ",
+      "housekeepingInfoSuffix": " per service.",
+      "housekeepingCheckboxLabel": "I'm interested in optional weekly housekeeping",
+      "housekeepingSelectedNote": "Optional weekly housekeeping requested (billed separately from the USD accommodation subtotal).",
+      "priceChangedBanner": "Pricing has been updated since you loaded this quote. Please review the updated total below and click Send Inquiry to submit.",
+      "inquiryDisclaimer": "This is a reservation inquiry, not a confirmed booking. Final pricing and availability are subject to owner confirmation."
     },
     "airbnbAlternative": {
       "text": "Prefer booking through Airbnb? Airbnb pricing may differ from our direct-booking rates.",

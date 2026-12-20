@@ -279,6 +279,9 @@
       "email": "Correo Electrónico",
       "checkin": "Entrada",
       "checkout": "Salida",
+      "guests": "Número de Huéspedes (máx. 4)",
+      "guestSingular": "huésped",
+      "guestPlural": "huéspedes",
       "message": "Mensaje"
     },
     "placeholders": {
@@ -294,16 +297,36 @@
       "unexpected": "Ocurrió un error inesperado. Por favor, inténtalo de nuevo.",
       "noDates": "¡Por favor, selecciona tus fechas deseadas en el calendario primero!"
     },
+    "calendarLegend": {
+      "available": "Disponible",
+      "unavailable": "No disponible",
+      "checkoutOnly": "Solo salida"
+    },
+    "validation": {
+      "invalidDates": "Por favor, ingresa fechas de entrada y salida válidas.",
+      "pastDate": "La fecha de entrada no puede estar en el pasado (hora local de Puerto Vallarta).",
+      "reversedDates": "La fecha de salida debe ser posterior a la fecha de entrada.",
+      "minStay": "Tu estadía no cumple con el mínimo de noches requerido.",
+      "unavailableDates": "Las fechas seleccionadas incluyen noches no disponibles. Por favor, elige fechas disponibles."
+    },
     "estimate": {
-      "title": "Desglose Estimado de Reserva Directa",
-      "selectPrompt": "Selecciona tus fechas de entrada y salida en el calendario para ver el desglose estimado por temporada.",
+      "heading": "TU ESTADÍA",
+      "selectPrompt": "Selecciona tus fechas de entrada y salida en el calendario (o ingrésalas arriba) para ver el desglose detallado de tu estadía.",
+      "checkinLabel": "Entrada:",
+      "checkoutLabel": "Salida:",
+      "durationLabel": "Duración:",
       "nightSingular": "noche",
       "nightPlural": "noches",
-      "subtotalLabel": "Subtotal Estimado de Alojamiento",
-      "additionalChargesLabel": "Cargos Adicionales Confirmados",
-      "multiSeasonNote": "Tus fechas seleccionadas abarcan varias temporadas; cada noche se calcula según su tarifa de temporada aplicable.",
-      "scopeNote": "Estimación de alojamiento para todo el condominio (hasta 4 huéspedes registrados). La limpieza semanal opcional está disponible por MXN $500 por servicio.",
-      "inquiryDisclaimer": "Enviar una consulta de reserva no constituye una reservación confirmada. Verificaremos la disponibilidad y confirmaremos todos los detalles directamente contigo."
+      "subtotalLabel": "Subtotal de alojamiento",
+      "estimatedTotalLabel": "Costo estimado de la estadía",
+      "additionalChargesLabel": "Impuestos y cargos configurados",
+      "entireCondoNote": "Las tarifas son por el condominio completo, con capacidad para hasta cuatro huéspedes.",
+      "housekeepingInfoPrefix": "La limpieza semanal opcional está disponible por ",
+      "housekeepingInfoSuffix": " por servicio.",
+      "housekeepingCheckboxLabel": "Me interesa el servicio opcional de limpieza semanal",
+      "housekeepingSelectedNote": "Limpieza semanal opcional solicitada (se cobra por separado del subtotal de alojamiento en USD).",
+      "priceChangedBanner": "Los precios se han actualizado desde que cargaste esta cotización. Revisa el total actualizado a continuación y haz clic en Enviar Consulta para confirmar.",
+      "inquiryDisclaimer": "Esta es una consulta de reserva, no una reservación confirmada. El precio final y la disponibilidad están sujetos a la confirmación de los propietarios."
     },
     "airbnbAlternative": {
       "text": "¿Prefieres reservar a través de Airbnb? Los precios en Airbnb pueden diferir de nuestras tarifas de reserva directa.",

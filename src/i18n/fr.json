@@ -279,6 +279,9 @@
       "email": "E-mail",
       "checkin": "Arrivée",
       "checkout": "Départ",
+      "guests": "Nombre de Voyageurs (max. 4)",
+      "guestSingular": "voyageur",
+      "guestPlural": "voyageurs",
       "message": "Message"
     },
     "placeholders": {
@@ -294,16 +297,36 @@
       "unexpected": "Une erreur inattendue s'est produite. Veuillez réessayer.",
       "noDates": "Veuillez d'abord sélectionner vos dates souhaitées sur le calendrier !"
     },
+    "calendarLegend": {
+      "available": "Disponible",
+      "unavailable": "Indisponible",
+      "checkoutOnly": "Départ uniquement"
+    },
+    "validation": {
+      "invalidDates": "Veuillez saisir des dates d'arrivée et de départ valides.",
+      "pastDate": "La date d'arrivée ne peut pas être dans le passé (heure locale de Puerto Vallarta).",
+      "reversedDates": "La date de départ doit être postérieure à la date d'arrivée.",
+      "minStay": "Votre séjour ne respecte pas la durée minimale requise.",
+      "unavailableDates": "Les dates sélectionnées comprennent des nuits indisponibles. Veuillez choisir des dates disponibles."
+    },
     "estimate": {
-      "title": "Estimation de Réservation Directe",
-      "selectPrompt": "Sélectionnez vos dates d'arrivée et de départ dans le calendrier pour afficher le détail saisonnier par nuit.",
+      "heading": "VOTRE SÉJOUR",
+      "selectPrompt": "Sélectionnez vos dates d'arrivée et de départ dans le calendrier (ou saisissez-les ci-dessus) pour voir le détail estimé de votre séjour.",
+      "checkinLabel": "Arrivée :",
+      "checkoutLabel": "Départ :",
+      "durationLabel": "Durée :",
       "nightSingular": "nuit",
       "nightPlural": "nuits",
-      "subtotalLabel": "Sous-total Estimé d'Hébergement",
-      "additionalChargesLabel": "Frais Supplémentaires Confirmés",
-      "multiSeasonNote": "Votre séjour couvre plusieurs saisons ; chaque nuit est calculée au tarif saisonnier applicable.",
-      "scopeNote": "Estimation d'hébergement pour l'appartement entier (jusqu'à 4 voyageurs enregistrés). Un ménage hebdomadaire optionnel est disponible pour 500 $ MXN par service.",
-      "inquiryDisclaimer": "L'envoi d'une demande de réservation ne constitue pas une réservation confirmée. Nous vérifierons la disponibilité et confirmerons tous les détails directement avec vous."
+      "subtotalLabel": "Sous-total d'hébergement",
+      "estimatedTotalLabel": "Coût estimé du séjour",
+      "additionalChargesLabel": "Taxes et frais configurés",
+      "entireCondoNote": "Les tarifs s'entendent pour l'appartement entier, pouvant accueillir jusqu'à quatre voyageurs.",
+      "housekeepingInfoPrefix": "Un ménage hebdomadaire optionnel est disponible pour ",
+      "housekeepingInfoSuffix": " par service.",
+      "housekeepingCheckboxLabel": "Je suis intéressé(e) par le ménage hebdomadaire optionnel",
+      "housekeepingSelectedNote": "Ménage hebdomadaire optionnel demandé (facturé séparément du sous-total d'hébergement en USD).",
+      "priceChangedBanner": "Les tarifs ont été mis à jour depuis l'affichage de ce devis. Veuillez vérifier le nouveau total ci-dessous avant d'envoyer votre demande.",
+      "inquiryDisclaimer": "Ceci est une demande de réservation et non une réservation confirmée. Le tarif final et la disponibilité sont soumis à confirmation des propriétaires."
     },
     "airbnbAlternative": {
       "text": "Vous préférez réserver via Airbnb ? Les tarifs Airbnb peuvent différer de nos tarifs en réservation directe.",
