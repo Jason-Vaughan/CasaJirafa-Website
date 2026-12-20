@@ -17,19 +17,50 @@
   },
   "condoIntro": {
     "title": "Comfortable Mexican-Style Living",
-    "description": "Ideal for longer stays and remote work, Casa Jirafa offers more comfort and value than a typical small 1BR condo. Spread out and feel at home in walkable El Centro.",
+    "description": "A comfortable, authentic Mexican-style two-bedroom condo offering exceptional value compared with smaller one-bedroom rentals. Spread out and feel at home in walkable El Centro.",
     "spacious": {
       "title": "Spacious Layout",
-      "desc": "2 bedrooms, 2 full baths, full kitchen, in-unit laundry, and covered, free parking."
+      "desc": "Two separate bedrooms, two full bathrooms, a fully equipped kitchen, in-unit washer and dryer, and assigned, complimentary covered parking."
     },
     "remote": {
       "title": "Remote Work Ready",
-      "desc": "Fast 80/80 Mbps Wi-Fi with optional Ethernet. A/C in both bedrooms."
+      "desc": "Fast 80/80 Mbps internet with Ethernet connectivity and air conditioning in both bedrooms for comfortable extended stays."
     },
     "amenities": {
       "title": "Resort Amenities",
-      "desc": "Heated pool during winter months. Roku TVs in living room and master."
-    }
+      "desc": "Heated swimming pool year-round, rooftop terrace with panoramic views, on-site property management, and Roku-equipped televisions."
+    },
+    "valueBanner": {
+      "headline": "More space. More comfort. More Vallarta.",
+      "body": "Enjoy an entire two-bedroom, two-bathroom condo with the conveniences of home, a year-round heated pool, panoramic rooftop views, and a peaceful residential setting in the heart of El Centro.",
+      "startingRatePrefix": "Direct-booking rates start at just ",
+      "startingRateSuffix": " per night.",
+      "idealForTitle": "Ideal For",
+      "idealFor": [
+        "Two couples traveling together",
+        "Friends traveling together",
+        "Extended-stay vacationers",
+        "Snowbirds",
+        "Digital nomads and remote workers"
+      ]
+    },
+    "amenitiesListTitle": "Property Amenities & Features",
+    "amenitiesListSubtitle": "Everything you need for an effortless stay in a quiet residential setting, set back from the street.",
+    "amenitiesList": [
+      "Heated swimming pool year-round",
+      "Optional weekly housekeeping for MXN $500 per service",
+      "On-site property management",
+      "Two separate bedrooms and two full bathrooms",
+      "Maximum occupancy of four guests",
+      "In-unit washer and dryer",
+      "Assigned, complimentary covered parking",
+      "Quiet residential setting, set back from the street",
+      "Rooftop terrace with panoramic views",
+      "Fully equipped kitchen",
+      "80/80 Mbps internet with Ethernet connectivity",
+      "Air conditioning in both bedrooms",
+      "Roku-equipped televisions"
+    ]
   },
   "location": {
     "title": "The Heart of El Centro",
@@ -38,44 +69,63 @@
     "mobilityDesc": "The walk to the Malecón includes a steep stairway on the final stretch. While it provides our spectacular views, it is something to consider if mobility is a concern."
   },
   "pricing": {
-    "title": "Nightly Rates",
-    "subtitle": "Direct booking saves you up to 15% in platform fees.",
-    "lowSeason": {
-      "title": "Low Season",
-      "months": "May - October",
-      "price": "$125",
-      "unit": "/night"
-    },
-    "highSeason": {
-      "title": "High Season",
-      "months": "November - April",
-      "price": "$185",
-      "unit": "/night"
-    },
-    "holiday": {
-      "title": "Holidays",
-      "months": "Christmas / New Years",
-      "price": "$250",
-      "unit": "/night"
-    },
-    "discounts": {
-      "title": "Discounts & Offers",
-      "saveMore": "Save More",
-      "weekly": {
-        "title": "Weekly Stay",
-        "desc": "7+ nights",
-        "value": "Inquire for discount"
+    "title": "Rates & Seasons",
+    "subtitle": "Transparent seasonal direct-booking rates in USD, per night, for the entire two-bedroom, two-bathroom condo accommodating up to four registered guests.",
+    "perNight": "/ night",
+    "entireCondoBadge": "Entire 2BR / 2BA Condo • Up to 4 Registered Guests • Not Per Person",
+    "seasons": {
+      "low": {
+        "title": "Low Season",
+        "dates": "June 1 – October 31",
+        "badge": "Best Nightly Rates",
+        "description": "Enjoy a quieter Puerto Vallarta, tropical weather, fewer crowds, and our best nightly rates."
       },
-      "monthly": {
-        "title": "Monthly Stay",
-        "desc": "28+ nights",
-        "value": "Inquire for discount"
+      "shoulder": {
+        "title": "Shoulder Season",
+        "dates": "May 1 – May 31 & November 1 – November 30",
+        "badge": "Balanced Value",
+        "description": "A great balance of value, pleasant weather, and fewer visitors."
       },
-      "lastMinute": {
-        "title": "Last Minute",
-        "desc": "Within 7 days",
-        "value": "Inquire for discount"
+      "high": {
+        "title": "High Season",
+        "dates": "December 1 – April 30",
+        "badge": "Winter & Spring",
+        "description": "Puerto Vallarta's popular winter and early spring season, with warm days and generally drier weather."
+      },
+      "holiday": {
+        "title": "Holiday Season",
+        "dates": "December 20 – January 4 & Semana Santa",
+        "badge": "Takes Precedence",
+        "description": "Premium travel periods encompassing Christmas, New Year's, and Semana Santa.",
+        "footnote": "Holiday pricing takes precedence over all other seasonal rates. Semana Santa dates vary annually."
       }
+    },
+    "notes": {
+      "title": "Pricing & Stay Details",
+      "items": [
+        "All rates are in USD, per night, for the entire two-bedroom, two-bathroom condo (up to four registered guests) — not per person.",
+        "Rates are subject to availability.",
+        "Reservations spanning multiple seasons are priced according to the applicable rate for each night.",
+        "Holiday pricing takes precedence over all other seasonal rates (Christmas, New Year's, and annually varying Semana Santa dates).",
+        "Shown rates reflect nightly accommodation. Optional weekly housekeeping is available for MXN $500 per service; any other applicable details are confirmed directly with the owners before booking."
+      ]
+    },
+    "directBooking": {
+      "title": "Book Direct & Save",
+      "subtitle": "Enjoy our best direct-booking rates and personalized service when you reserve directly with Casa Jirafa.",
+      "benefits": [
+        "Competitive direct-booking rates",
+        "No third-party booking platform service fees",
+        "Direct communication with the owners",
+        "Personalized assistance",
+        "On-site property management"
+      ],
+      "cta": "Book Direct & Save"
+    },
+    "airbnbBooking": {
+      "title": "Book on Airbnb",
+      "subtitle": "Prefer booking through Airbnb? Casa Jirafa is also available on Airbnb for guests who prefer using its reservation and payment platform. Airbnb pricing may differ from our direct-booking rates.",
+      "cta": "Book on Airbnb"
     }
   },
   "merch": {
@@ -192,7 +242,7 @@
       "title": "Additional Information",
       "rooftop": {
         "label": "Rooftop & Pool:",
-        "value": "Rooftop access is available until 9:00 PM (no use after 9 PM). Please, no jumping or diving in the pool."
+        "value": "Rooftop access is available until 9:00 PM (no use after 9 PM). Our swimming pool is heated year-round. Please, no jumping or diving in the pool."
       },
       "neighborhood": {
         "label": "Neighborhood:",
@@ -203,8 +253,8 @@
         "value": "Our manager, Lupe, will assist with keys and basic information during your stay."
       },
       "cleaning": {
-        "label": "Cleaning:",
-        "value": "Weekly cleaning service is provided. If you'd like to adjust the schedule, please coordinate in advance. Gratuities are appreciated."
+        "label": "Housekeeping:",
+        "value": "Optional weekly housekeeping is available for MXN $500 per service. Please coordinate in advance if you would like to schedule it."
       },
       "grill": {
         "label": "Grill:",
@@ -223,7 +273,7 @@
   "booking": {
     "title": "Ready to book your stay?",
     "subtitle": "Check our live calendar below for availability. Select your dates on the calendar and we'll automatically fill them into your inquiry.",
-    "formTitle": "Send an Inquiry",
+    "formTitle": "Send a Direct Booking Inquiry",
     "labels": {
       "name": "Name",
       "email": "Email",
@@ -243,6 +293,21 @@
       "error": "Failed to send: ",
       "unexpected": "An unexpected error occurred. Please try again.",
       "noDates": "Please select your desired dates on the calendar first!"
+    },
+    "estimate": {
+      "title": "Estimated Direct-Booking Breakdown",
+      "selectPrompt": "Select your check-in and check-out dates on the calendar to preview your nightly seasonal rate breakdown.",
+      "nightSingular": "night",
+      "nightPlural": "nights",
+      "subtotalLabel": "Estimated Accommodation Subtotal",
+      "additionalChargesLabel": "Confirmed Additional Charges",
+      "multiSeasonNote": "Your selected dates span multiple seasons; each night is priced at its applicable seasonal rate.",
+      "scopeNote": "Accommodation estimate for the entire condo (up to 4 registered guests). Optional weekly housekeeping is available for MXN $500 per service.",
+      "inquiryDisclaimer": "Submitting a reservation inquiry does not constitute a confirmed booking. We will verify availability and confirm all reservation details directly with you."
+    },
+    "airbnbAlternative": {
+      "text": "Prefer booking through Airbnb? Airbnb pricing may differ from our direct-booking rates.",
+      "cta": "Book on Airbnb"
     }
   },
   "footer": {
@@ -251,10 +316,12 @@
     "planStay": "Plan your stay",
     "links": {
       "condo": "The Condo",
+      "rates": "Rates & Seasons",
       "guidebook": "Puerto Vallarta Guidebook"
     },
     "book": "Book",
-    "checkAvailability": "Check Availability & Book",
+    "checkAvailability": "Check Availability & Book Direct",
+    "bookOnAirbnb": "Book on Airbnb",
     "rights": "Casa Jirafa. All rights reserved."
   }
 }

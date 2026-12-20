@@ -4,6 +4,18 @@ All notable changes to CasaJirafa-Website are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Centralized seasonal pricing configuration and multi-season stay calculator in `src/lib/pricing.ts` (Low $85 USD, Shoulder $105 USD, High $125 USD, Holiday $175 USD with holiday precedence and configurable annual Semana Santa dates).
+- Redesigned "Rates & Seasons" section (`src/components/Pricing.tsx`) with guest-friendly seasonal descriptions, transparent stay disclosures, "Book Direct & Save" benefits, and secondary "Book on Airbnb" option (`https://airbnb.com/h/casa-jirafa`).
+- Integrated real-time seasonal stay estimate (night count, per-season rate breakdown, multi-season notice, estimated accommodation subtotal, and non-binding inquiry disclaimer) into `src/components/BookingSection.tsx`.
+- Added value positioning ("More space. More comfort. More Vallarta."), ideal-guest highlights, and complete 13-item property amenities grid to the home page in English, Spanish, and French.
+- Added comprehensive unit and component tests for seasonal date boundaries, holiday overrides, multi-season stays, dictionary invariants, and booking UI estimates.
+
+### Changed
+- Updated property amenity and policy copy across `en.json`, `es.json`, and `fr.json` to reflect the year-round heated pool and optional weekly housekeeping (MXN $500 per service), and removed fixed 15% savings claims.
+- Aligned `ff_rates` default handling in `src/app/[locale]/page.tsx` with `Navbar.tsx` and `FeatureMatrix.tsx` so the "Rates" navigation anchor works reliably on `stage`.
+- Added localized "Rates & Seasons" and "Book on Airbnb" links to `src/components/Footer.tsx`.
+
 ## [0.2.2] - 2026-09-16
 
 ### Fixed

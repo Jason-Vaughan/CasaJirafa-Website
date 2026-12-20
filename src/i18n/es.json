@@ -17,19 +17,50 @@
   },
   "condoIntro": {
     "title": "Cómoda Vida Estilo Mexicano",
-    "description": "Ideal para estadías largas y trabajo remoto, Casa Jirafa ofrece más comodidad y valor que un pequeño condominio típico de 1 habitación. Disfruta del espacio y siéntete como en casa en el caminable Centro.",
+    "description": "Un condominio cómodo y auténtico de estilo mexicano de dos habitaciones que ofrece un valor excepcional en comparación con alquileres más pequeños de una habitación. Disfruta del espacio y siéntete como en casa en el caminable Centro.",
     "spacious": {
       "title": "Distribución Espaciosa",
-      "desc": "2 habitaciones, 2 baños completos, cocina completa, lavandería en la unidad y estacionamiento techado gratuito."
+      "desc": "Dos habitaciones separadas, dos baños completos, cocina totalmente equipada, lavadora y secadora en la unidad y estacionamiento techado asignado sin costo."
     },
     "remote": {
       "title": "Listo para Trabajo Remoto",
-      "desc": "Wi-Fi rápido de 80/80 Mbps con Ethernet opcional. Aire acondicionado en ambas habitaciones."
+      "desc": "Internet rápido de 80/80 Mbps con conectividad Ethernet y aire acondicionado en ambas habitaciones para estadías prolongadas."
     },
     "amenities": {
       "title": "Comodidades de Resort",
-      "desc": "Piscina climatizada durante los meses de invierno. Televisores Roku en la sala y habitación principal."
-    }
+      "desc": "Piscina climatizada todo el año, terraza en la azotea con vistas panorámicas, administración en el sitio y televisores con Roku."
+    },
+    "valueBanner": {
+      "headline": "Más espacio. Más comodidad. Más Vallarta.",
+      "body": "Disfruta de un condominio completo de dos habitaciones y dos baños con las comodidades del hogar, piscina climatizada todo el año, vistas panorámicas desde la azotea y un entorno residencial tranquilo en el corazón de El Centro.",
+      "startingRatePrefix": "Las tarifas de reserva directa comienzan en solo ",
+      "startingRateSuffix": " por noche.",
+      "idealForTitle": "Ideal Para",
+      "idealFor": [
+        "Dos parejas viajando juntas",
+        "Amigos viajando juntos",
+        "Vacacionistas de estancia prolongada",
+        "Viajeros de temporada invernal (snowbirds)",
+        "Nómadas digitales y trabajadores remotos"
+      ]
+    },
+    "amenitiesListTitle": "Comodidades y Características de la Propiedad",
+    "amenitiesListSubtitle": "Todo lo que necesitas para una estadía cómoda en un entorno residencial tranquilo, apartado de la calle.",
+    "amenitiesList": [
+      "Piscina climatizada todo el año",
+      "Limpieza semanal opcional por MXN $500 por servicio",
+      "Administración de la propiedad en el sitio",
+      "Dos habitaciones separadas y dos baños completos",
+      "Ocupación máxima de cuatro huéspedes",
+      "Lavadora y secadora dentro de la unidad",
+      "Estacionamiento techado asignado y gratuito",
+      "Entorno residencial tranquilo, apartado de la calle",
+      "Terraza en la azotea con vistas panorámicas",
+      "Cocina totalmente equipada",
+      "Internet de 80/80 Mbps con conectividad Ethernet",
+      "Aire acondicionado en ambas habitaciones",
+      "Televisores equipados con Roku"
+    ]
   },
   "location": {
     "title": "El Corazón de El Centro",
@@ -38,44 +69,63 @@
     "mobilityDesc": "El camino hacia el Malecón incluye una escalera empinada en el tramo final. Aunque proporciona nuestras espectaculares vistas, es algo a tener en cuenta si la movilidad es una preocupación."
   },
   "pricing": {
-    "title": "Tarifas por Noche",
-    "subtitle": "Reservar directamente te ahorra hasta un 15% en tarifas de plataforma.",
-    "lowSeason": {
-      "title": "Temporada Baja",
-      "months": "Mayo - Octubre",
-      "price": "$125",
-      "unit": "/noche"
-    },
-    "highSeason": {
-      "title": "Temporada Alta",
-      "months": "Noviembre - Abril",
-      "price": "$185",
-      "unit": "/noche"
-    },
-    "holiday": {
-      "title": "Días Festivos",
-      "months": "Navidad / Año Nuevo",
-      "price": "$250",
-      "unit": "/noche"
-    },
-    "discounts": {
-      "title": "Descuentos y Ofertas",
-      "saveMore": "Ahorra Más",
-      "weekly": {
-        "title": "Estancia Semanal",
-        "desc": "7+ noches",
-        "value": "Consultar descuento"
+    "title": "Tarifas y Temporadas",
+    "subtitle": "Tarifas transparentes de reserva directa en USD, por noche, por el condominio completo de dos habitaciones y dos baños para hasta cuatro huéspedes registrados.",
+    "perNight": "/ noche",
+    "entireCondoBadge": "Condominio Completo 2 Hab. / 2 Baños • Hasta 4 Huéspedes Registrados • No Por Persona",
+    "seasons": {
+      "low": {
+        "title": "Temporada Baja",
+        "dates": "1 de junio – 31 de octubre",
+        "badge": "Mejores Tarifas",
+        "description": "Disfruta de un Puerto Vallarta más tranquilo, clima tropical, menos multitudes y nuestras mejores tarifas por noche."
       },
-      "monthly": {
-        "title": "Estancia Mensual",
-        "desc": "28+ noches",
-        "value": "Consultar descuento"
+      "shoulder": {
+        "title": "Temporada Media",
+        "dates": "1 – 31 de mayo y 1 – 30 de noviembre",
+        "badge": "Excelente Valor",
+        "description": "Un gran equilibrio entre valor, clima agradable y menos visitantes."
       },
-      "lastMinute": {
-        "title": "Último Minuto",
-        "desc": "Dentro de 7 días",
-        "value": "Consultar descuento"
+      "high": {
+        "title": "Temporada Alta",
+        "dates": "1 de diciembre – 30 de abril",
+        "badge": "Invierno y Primavera",
+        "description": "La popular temporada de invierno y principios de primavera de Puerto Vallarta, con días cálidos y clima generalmente más seco."
+      },
+      "holiday": {
+        "title": "Temporada Festiva",
+        "dates": "20 de diciembre – 4 de enero y Semana Santa",
+        "badge": "Tiene Precedencia",
+        "description": "Períodos de viaje de alta demanda que incluyen Navidad, Año Nuevo y Semana Santa.",
+        "footnote": "Las tarifas festivas tienen precedencia sobre todas las demás tarifas de temporada. Las fechas de Semana Santa cambian cada año."
       }
+    },
+    "notes": {
+      "title": "Detalles de Tarifas y Estadía",
+      "items": [
+        "Todas las tarifas están en USD, por noche, por el condominio completo de dos habitaciones y dos baños (hasta cuatro huéspedes registrados) — no por persona.",
+        "Las tarifas están sujetas a disponibilidad.",
+        "Las reservas que abarcan varias temporadas se calculan según la tarifa aplicable a cada noche.",
+        "Las tarifas festivas tienen precedencia sobre todas las demás temporadas (Navidad, Año Nuevo y fechas anuales de Semana Santa).",
+        "Las tarifas mostradas corresponden al alojamiento por noche. La limpieza semanal opcional está disponible por MXN $500 por servicio; cualquier otro detalle aplicable se confirma directamente con los propietarios antes de reservar."
+      ]
+    },
+    "directBooking": {
+      "title": "Reserva Directo y Ahorra",
+      "subtitle": "Disfruta de nuestras mejores tarifas de reserva directa y un servicio personalizado al reservar directamente con Casa Jirafa.",
+      "benefits": [
+        "Tarifas competitivas de reserva directa",
+        "Sin comisiones de servicio de plataformas externas",
+        "Comunicación directa con los propietarios",
+        "Asistencia personalizada",
+        "Administración de la propiedad en el sitio"
+      ],
+      "cta": "Reserva Directo y Ahorra"
+    },
+    "airbnbBooking": {
+      "title": "Reservar en Airbnb",
+      "subtitle": "¿Prefieres reservar a través de Airbnb? Casa Jirafa también está disponible en Airbnb para huéspedes que prefieren usar su plataforma de reservas y pagos. Los precios en Airbnb pueden diferir de nuestras tarifas de reserva directa.",
+      "cta": "Reservar en Airbnb"
     }
   },
   "merch": {
@@ -192,7 +242,7 @@
       "title": "Información Adicional",
       "rooftop": {
         "label": "Azotea y Piscina:",
-        "value": "El acceso a la azotea está disponible hasta las 9:00 PM (no usar después de las 9 PM). Por favor, no saltar ni bucear en la piscina."
+        "value": "El acceso a la azotea está disponible hasta las 9:00 PM (no usar después de las 9 PM). Nuestra piscina está climatizada todo el año. Por favor, no saltar ni bucear en la piscina."
       },
       "neighborhood": {
         "label": "Vecindario:",
@@ -204,7 +254,7 @@
       },
       "cleaning": {
         "label": "Limpieza:",
-        "value": "Se proporciona servicio de limpieza semanal. Si deseas ajustar el horario, por favor coordina con anticipación. Las propinas son apreciadas."
+        "value": "El servicio de limpieza semanal opcional está disponible por MXN $500 por servicio. Por favor, coordina con anticipación si deseas programarlo."
       },
       "grill": {
         "label": "Parrilla:",
@@ -223,7 +273,7 @@
   "booking": {
     "title": "¿Listo para reservar tu estadía?",
     "subtitle": "Revisa nuestro calendario en vivo a continuación para ver la disponibilidad. Selecciona tus fechas en el calendario y las completaremos automáticamente en tu consulta.",
-    "formTitle": "Enviar una Consulta",
+    "formTitle": "Enviar una Consulta de Reserva Directa",
     "labels": {
       "name": "Nombre",
       "email": "Correo Electrónico",
@@ -243,6 +293,21 @@
       "error": "Error al enviar: ",
       "unexpected": "Ocurrió un error inesperado. Por favor, inténtalo de nuevo.",
       "noDates": "¡Por favor, selecciona tus fechas deseadas en el calendario primero!"
+    },
+    "estimate": {
+      "title": "Desglose Estimado de Reserva Directa",
+      "selectPrompt": "Selecciona tus fechas de entrada y salida en el calendario para ver el desglose estimado por temporada.",
+      "nightSingular": "noche",
+      "nightPlural": "noches",
+      "subtotalLabel": "Subtotal Estimado de Alojamiento",
+      "additionalChargesLabel": "Cargos Adicionales Confirmados",
+      "multiSeasonNote": "Tus fechas seleccionadas abarcan varias temporadas; cada noche se calcula según su tarifa de temporada aplicable.",
+      "scopeNote": "Estimación de alojamiento para todo el condominio (hasta 4 huéspedes registrados). La limpieza semanal opcional está disponible por MXN $500 por servicio.",
+      "inquiryDisclaimer": "Enviar una consulta de reserva no constituye una reservación confirmada. Verificaremos la disponibilidad y confirmaremos todos los detalles directamente contigo."
+    },
+    "airbnbAlternative": {
+      "text": "¿Prefieres reservar a través de Airbnb? Los precios en Airbnb pueden diferir de nuestras tarifas de reserva directa.",
+      "cta": "Reservar en Airbnb"
     }
   },
   "footer": {
@@ -251,10 +316,12 @@
     "planStay": "Planifica tu estadía",
     "links": {
       "condo": "El Condominio",
+      "rates": "Tarifas y Temporadas",
       "guidebook": "Guía de Puerto Vallarta"
     },
     "book": "Reservar",
-    "checkAvailability": "Ver Disponibilidad y Reservar",
+    "checkAvailability": "Ver Disponibilidad y Reservar Directo",
+    "bookOnAirbnb": "Reservar en Airbnb",
     "rights": "Casa Jirafa. Todos los derechos reservados."
   }
 }
