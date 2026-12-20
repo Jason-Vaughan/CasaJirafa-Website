@@ -3,9 +3,12 @@ import { cookies } from "next/headers";
 import { getDictionary, Locale } from "@/i18n/dictionaries";
 import {
   PRICING_CONFIG,
+  formatIsoDateRange,
+  formatMxn,
   formatSeasonDateSummary,
   formatUsd,
   getOrderedSeasons,
+  getUpcomingSemanaSantaRange,
 } from "@/lib/pricing";
 
 /**
@@ -20,6 +23,14 @@ export default async function Pricing() {
   const locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) || "en";
   const dict = await getDictionary(locale);
   const seasons = getOrderedSeasons();
+  const upcomingSemanaSanta = formatIsoDateRange(
+    getUpcomingSemanaSantaRange(),
+    locale
+  );
+  const housekeepingFee = formatMxn(
+    PRICING_CONFIG.optionalHousekeepingMxn,
+    locale
+  );
 
   return (
     <section
@@ -93,9 +104,16 @@ export default async function Pricing() {
                 </div>
 
                 {"footnote" in copy && copy.footnote && (
-                  <p className="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-500">
-                    {copy.footnote}
-                  </p>
+                  <div className="mt-4 pt-3 border-t border-stone-100 space-y-1.5 text-xs text-stone-500">
+                    {season.includesSemanaSanta &&
+                      "upcomingSemanaSantaLabel" in copy && (
+                        <p className="font-medium text-stone-700">
+                          {copy.upcomingSemanaSantaLabel}{" "}
+                          <span>{upcomingSemanaSanta}</span>
+                        </p>
+                      )}
+                    <p>{copy.footnote}</p>
+                  </div>
                 )}
               </div>
             );
@@ -114,7 +132,7 @@ export default async function Pricing() {
                   aria-hidden="true"
                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c54b34]"
                 />
-                <span>{item}</span>
+                <span>{item.replace("{housekeepingFee}", housekeepingFee)}</span>
               </li>
             ))}
           </ul>

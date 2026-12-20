@@ -48,7 +48,7 @@
     "amenitiesListSubtitle": "Everything you need for an effortless stay in a quiet residential setting, set back from the street.",
     "amenitiesList": [
       "Heated swimming pool year-round",
-      "Optional weekly housekeeping for MXN $500 per service",
+      "Optional weekly housekeeping for {housekeepingFee} per service",
       "On-site property management",
       "Two separate bedrooms and two full bathrooms",
       "Maximum occupancy of four guests",
@@ -76,28 +76,25 @@
     "seasons": {
       "low": {
         "title": "Low Season",
-        "dates": "June 1 – October 31",
         "badge": "Best Nightly Rates",
         "description": "Enjoy a quieter Puerto Vallarta, tropical weather, fewer crowds, and our best nightly rates."
       },
       "shoulder": {
         "title": "Shoulder Season",
-        "dates": "May 1 – May 31 & November 1 – November 30",
         "badge": "Balanced Value",
         "description": "A great balance of value, pleasant weather, and fewer visitors."
       },
       "high": {
         "title": "High Season",
-        "dates": "December 1 – April 30",
         "badge": "Winter & Spring",
         "description": "Puerto Vallarta's popular winter and early spring season, with warm days and generally drier weather."
       },
       "holiday": {
         "title": "Holiday Season",
-        "dates": "December 20 – January 4 & Semana Santa",
         "badge": "Takes Precedence",
         "description": "Premium travel periods encompassing Christmas, New Year's, and Semana Santa.",
-        "footnote": "Holiday pricing takes precedence over all other seasonal rates. Semana Santa dates vary annually."
+        "upcomingSemanaSantaLabel": "Upcoming Semana Santa:",
+        "footnote": "Holiday pricing takes precedence over all other seasonal rates. Semana Santa dates are calculated dynamically each year."
       }
     },
     "notes": {
@@ -106,8 +103,8 @@
         "All rates are in USD, per night, for the entire two-bedroom, two-bathroom condo (up to four registered guests) — not per person.",
         "Rates are subject to availability.",
         "Reservations spanning multiple seasons are priced according to the applicable rate for each night.",
-        "Holiday pricing takes precedence over all other seasonal rates (Christmas, New Year's, and annually varying Semana Santa dates).",
-        "Shown rates reflect nightly accommodation. Optional weekly housekeeping is available for MXN $500 per service; any other applicable details are confirmed directly with the owners before booking."
+        "Holiday pricing takes precedence over all other seasonal rates (Christmas, New Year's, and annually calculated Semana Santa dates).",
+        "Shown rates reflect nightly accommodation. Optional weekly housekeeping is available for {housekeepingFee} per service; any other applicable details are confirmed directly with the owners before booking."
       ]
     },
     "directBooking": {
@@ -254,7 +251,7 @@
       },
       "cleaning": {
         "label": "Housekeeping:",
-        "value": "Optional weekly housekeeping is available for MXN $500 per service. Please coordinate in advance if you would like to schedule it."
+        "value": "Optional weekly housekeeping is available for {housekeepingFee} per service. Please coordinate in advance if you would like to schedule it."
       },
       "grill": {
         "label": "Grill:",
@@ -306,7 +303,7 @@
       "invalidDates": "Please enter valid check-in and check-out dates.",
       "pastDate": "Check-in date cannot be in the past (Puerto Vallarta local time).",
       "reversedDates": "Check-out date must be after the check-in date.",
-      "minStay": "Your stay does not meet the minimum night requirement.",
+      "minStay": "Minimum stay is {minNights} night(s).",
       "unavailableDates": "Selected dates include unavailable nights. Please choose available dates."
     },
     "estimate": {

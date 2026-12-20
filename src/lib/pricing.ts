@@ -53,6 +53,19 @@ export interface AdditionalCharge {
   currency: "USD" | "MXN";
 }
 
+export interface SemanaSantaConfig {
+  /**
+   * Inclusive start offset in days relative to Easter Sunday.
+   * Default `-7` corresponds to Palm Sunday.
+   */
+  startOffsetDays: number;
+  /**
+   * Inclusive end offset in days relative to Easter Sunday.
+   * Default `0` corresponds to Easter Sunday (use e.g. `7` to extend through Semana de Pascua).
+   */
+  endOffsetDays: number;
+}
+
 export interface PricingConfig {
   currency: "USD";
   /** IANA timezone used for Puerto Vallarta local calendar dates. */
@@ -65,10 +78,10 @@ export interface PricingConfig {
   /** Seasonal pricing tiers and their authoritative date windows. */
   seasons: Record<SeasonId, SeasonConfig>;
   /**
-   * Configurable annual Semana Santa holiday ranges (inclusive YYYY-MM-DD).
-   * Semana Santa dates change every year; adjust or add years here.
+   * Dynamic Semana Santa holiday configuration calculated via the Gregorian
+   * Easter computus algorithm for any reservation year.
    */
-  semanaSantaRanges: Record<number, IsoDateRange>;
+  semanaSanta: SemanaSantaConfig;
   /**
    * Confirmed mandatory taxes or additional fees.
    * Keep empty unless explicitly confirmed and approved by the owners.
@@ -172,14 +185,10 @@ export const PRICING_CONFIG: PricingConfig = {
       includesSemanaSanta: true,
     },
   },
-  semanaSantaRanges: {
-    // Palm Sunday through Easter Sunday (inclusive)
-    2025: { start: "2025-04-13", end: "2025-04-20" },
-    2026: { start: "2026-03-29", end: "2026-04-05" },
-    2027: { start: "2027-03-21", end: "2027-03-28" },
-    2028: { start: "2028-04-09", end: "2028-04-16" },
-    2029: { start: "2029-03-25", end: "2029-04-01" },
-    2030: { start: "2030-04-14", end: "2030-04-21" },
+  semanaSanta: {
+    // Palm Sunday (-7) through Easter Sunday (0), inclusive, computed dynamically for any year
+    startOffsetDays: -7,
+    endOffsetDays: 0,
   },
   additionalCharges: [],
 };
@@ -415,8 +424,132 @@ function isWithinDateWindow(
 }
 
 /**
- * Checks whether a normalized local date matches any date window (or Semana Santa
- * range when enabled) configured on a {@link SeasonConfig}.
+ * Computes Gregorian Easter Sunday for any year >= 1583 using the anonymous
+ * Meeus/Jones/Butcher computus algorithm without hardcoded tables or APIs.
+ *
+ * @param year - Four-digit Gregorian calendar year.
+ * @returns Easter Sunday calendar date in YYYY-MM-DD format.
+ */
+export function getEasterSundayIso(year: number): string {
+  if (!Number.isInteger(year) || year < 1583) {
+    throw new Error(`Invalid Gregorian year for Easter calculation: ${year}`);
+  }
+
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31); // 3 = March, 4 = April
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/**
+ * Computes the inclusive Semana Santa holiday date range for a given year
+ * by applying the configured start and end offsets to Gregorian Easter Sunday.
+ *
+ * @param year - Four-digit Gregorian calendar year.
+ * @param config - Optional pricing configuration override.
+ * @returns Inclusive start and end dates (YYYY-MM-DD) for Semana Santa.
+ */
+export function getSemanaSantaRange(
+  year: number,
+  config: PricingConfig = PRICING_CONFIG
+): IsoDateRange {
+  const easterIso = getEasterSundayIso(year);
+  const startOffset = Math.min(
+    config.semanaSanta.startOffsetDays,
+    config.semanaSanta.endOffsetDays
+  );
+  const endOffset = Math.max(
+    config.semanaSanta.startOffsetDays,
+    config.semanaSanta.endOffsetDays
+  );
+
+  return {
+    start: addCalendarDays(easterIso, startOffset),
+    end: addCalendarDays(easterIso, endOffset),
+  };
+}
+
+/**
+ * Returns the next upcoming (or currently active) Semana Santa date range
+ * relative to Puerto Vallarta's local calendar date.
+ *
+ * @param todayIso - Optional YYYY-MM-DD reference date (defaults to PV today).
+ * @param config - Optional pricing configuration override.
+ * @returns Inclusive Semana Santa range for the current or next calendar year.
+ */
+export function getUpcomingSemanaSantaRange(
+  todayIso?: string,
+  config: PricingConfig = PRICING_CONFIG
+): IsoDateRange {
+  const referenceIso =
+    todayIso ?? getPuertoVallartaTodayIso(new Date(), config.timeZone);
+  const currentYear = Number(referenceIso.slice(0, 4));
+  const thisYearRange = getSemanaSantaRange(currentYear, config);
+
+  if (referenceIso <= thisYearRange.end) {
+    return thisYearRange;
+  }
+  return getSemanaSantaRange(currentYear + 1, config);
+}
+
+/**
+ * Formats an inclusive IsoDateRange into a localized display range
+ * (e.g., "March 21 – March 28, 2027").
+ *
+ * @param range - Inclusive YYYY-MM-DD start and end dates.
+ * @param locale - Active site locale ('en', 'es', or 'fr').
+ * @returns Localized human-readable date range.
+ */
+export function formatIsoDateRange(
+  range: IsoDateRange,
+  locale: string = "en"
+): string {
+  const startYear = range.start.slice(0, 4);
+  const endYear = range.end.slice(0, 4);
+
+  if (startYear === endYear) {
+    const startMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(range.start);
+    if (startMatch) {
+      const intlLocale =
+        locale === "es" ? "es-MX" : locale === "fr" ? "fr-FR" : "en-US";
+      const startNoYear = new Intl.DateTimeFormat(intlLocale, {
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC",
+      }).format(
+        new Date(
+          Date.UTC(
+            Number(startMatch[1]),
+            Number(startMatch[2]) - 1,
+            Number(startMatch[3]),
+            12,
+            0,
+            0
+          )
+        )
+      );
+      return `${startNoYear} – ${formatCalendarDate(range.end, locale)}`;
+    }
+  }
+
+  return `${formatCalendarDate(range.start, locale)} – ${formatCalendarDate(range.end, locale)}`;
+}
+
+/**
+ * Checks whether a normalized local date matches any date window (or dynamic
+ * Gregorian Easter computus Semana Santa range) configured on a {@link SeasonConfig}.
  *
  * @param date - Normalized local Date.
  * @param season - Season configuration to test.
@@ -439,7 +572,9 @@ function matchesSeason(
 
   if (season.includesSemanaSanta) {
     const iso = toIsoDateString(date);
-    for (const range of Object.values(config.semanaSantaRanges)) {
+    const year = date.getFullYear();
+    for (const candidateYear of [year - 1, year, year + 1]) {
+      const range = getSemanaSantaRange(candidateYear, config);
       if (iso >= range.start && iso <= range.end) {
         return true;
       }

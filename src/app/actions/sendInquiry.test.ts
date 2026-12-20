@@ -123,6 +123,34 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
     expect(sendEmailMock).not.toHaveBeenCalled();
   });
 
+  it("applies dynamically calculated Gregorian Easter Semana Santa holiday rates for distant future years", async () => {
+    // 2035 Easter = March 25 => Palm Sunday March 18 – Easter Sunday March 25
+    // Stay: Mar 17 (1 High @ $125) + Mar 18, 19 (2 Holiday @ $175) = $475 USD
+    const expected = calculateStayPricing("2035-03-17", "2035-03-20");
+    expect(expected.subtotalUsd).toBe(475);
+
+    const formData = new FormData();
+    formData.set("name", "Samira Lopez");
+    formData.set("email", "samira@example.com");
+    formData.set("guests", "2");
+    formData.set("checkin", "2035-03-17");
+    formData.set("checkout", "2035-03-20");
+    formData.set("quotedSubtotalUsd", String(expected.subtotalUsd));
+    formData.set("quotedSignature", expected.quoteSignature);
+
+    const result = await sendInquiryAction(formData);
+
+    expect(result.success).toBe(true);
+    expect(sendEmailMock).toHaveBeenCalledTimes(2);
+    const [hostPayload, guestPayload] = sendEmailMock.mock.calls.map(
+      (call) => call[0]
+    );
+    expect(hostPayload.text).toContain("1 night — High Season @ $125: $125");
+    expect(hostPayload.text).toContain("2 nights — Holiday Season @ $175: $350");
+    expect(hostPayload.text).toContain("Estimated stay cost: $475 USD");
+    expect(guestPayload.text).toContain("Estimated stay cost: $475 USD");
+  });
+
   it("rejects invalid guest counts exceeding Condo max occupancy", async () => {
     const formData = new FormData();
     formData.set("name", "Alex Rivera");

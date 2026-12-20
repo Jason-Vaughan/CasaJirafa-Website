@@ -9,7 +9,12 @@ import Pricing from "@/components/Pricing";
 import GuidebookCTA from "@/components/GuidebookCTA";
 import MerchSection from "@/components/MerchSection";
 import { getDictionary, Locale } from "@/i18n/dictionaries";
-import { formatUsd, getStartingNightlyRateUsd } from "@/lib/pricing";
+import {
+  PRICING_CONFIG,
+  formatMxn,
+  formatUsd,
+  getStartingNightlyRateUsd,
+} from "@/lib/pricing";
 
 /**
  * Renders the localized Casa Jirafa home page.
@@ -32,6 +37,10 @@ export default async function Home() {
   const locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) || "en";
   const dict = await getDictionary(locale);
   const startingRateFormatted = formatUsd(getStartingNightlyRateUsd(), locale);
+  const housekeepingFee = formatMxn(
+    PRICING_CONFIG.optionalHousekeepingMxn,
+    locale
+  );
 
   const seasonTitles = {
     low: dict.pricing.seasons.low.title,
@@ -252,7 +261,9 @@ export default async function Home() {
                         d="M5 13l4 4L19 7"
                       />
                     </svg>
-                    <span>{amenity}</span>
+                    <span>
+                      {amenity.replace("{housekeepingFee}", housekeepingFee)}
+                    </span>
                   </li>
                 )
               )}

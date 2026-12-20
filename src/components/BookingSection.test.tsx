@@ -166,6 +166,8 @@ describe("BookingSection (Live Reservation Price Calculator)", () => {
     fireEvent.change(checkinInput, { target: { value: "2027-11-28" } });
     fireEvent.change(checkoutInput, { target: { value: "2027-12-02" } });
 
+    // Calendar view synchronizes to display the manually entered month
+    expect(screen.getByText(/November 2027/i)).toBeInTheDocument();
     expect(screen.getByText("4 nights")).toBeInTheDocument();
     expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
       "$440 USD"

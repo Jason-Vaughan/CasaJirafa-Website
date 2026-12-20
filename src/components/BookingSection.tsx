@@ -142,9 +142,10 @@ export default function BookingSection({
     reversed_dates:
       dict.validation?.reversedDates ??
       "Check-out date must be after the check-in date.",
-    min_stay:
+    min_stay: (
       dict.validation?.minStay ??
-      `Minimum stay is ${PRICING_CONFIG.minNights} night(s).`,
+      "Minimum stay is {minNights} night(s)."
+    ).replace("{minNights}", String(PRICING_CONFIG.minNights)),
     unavailable_dates:
       dict.validation?.unavailableDates ??
       "Selected dates include unavailable nights. Please choose available dates.",

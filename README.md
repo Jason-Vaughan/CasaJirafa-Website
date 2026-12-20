@@ -34,8 +34,9 @@ Updating `PRICING_CONFIG` automatically updates:
 
 To update rates or dates:
 - **Nightly rates & date windows:** Edit `PRICING_CONFIG.seasons.{low,shoulder,high,holiday}` (`nightlyRateUsd` and `dateWindows`). Holiday rates automatically override standard seasonal rates.
-- **Semana Santa:** Add or adjust yearly `{ start: "YYYY-MM-DD", end: "YYYY-MM-DD" }` entries in `PRICING_CONFIG.semanaSantaRanges`.
+- **Semana Santa (dynamic Gregorian Easter computus):** Easter Sunday is calculated dynamically for any reservation year via `getEasterSundayIso(year)` with zero hardcoded annual tables or external APIs. By default, `PRICING_CONFIG.semanaSanta` applies holiday pricing from Palm Sunday (`startOffsetDays: -7`) through Easter Sunday (`endOffsetDays: 0`) inclusive. Edit `startOffsetDays` or `endOffsetDays` to extend (e.g., `endOffsetDays: 7` for Semana de Pascua) or shorten the premium period across the pricing display, calculator, and inquiry emails simultaneously.
 - **Minimum stay:** Adjust `PRICING_CONFIG.minNights`.
+- **Optional housekeeping fee:** Adjust `PRICING_CONFIG.optionalHousekeepingMxn`.
 - **Confirmed taxes or mandatory fees:** Add entries to `PRICING_CONFIG.additionalCharges` once confirmed by the owners.
 
 ## Learn More

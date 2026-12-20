@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { BlockedDateRange } from "@/lib/calendar";
@@ -53,6 +54,32 @@ export default function AvailabilityCalendar({
   const validCheckoutBoundaryIso = isPickingCheckout
     ? getFirstBlockedNightAfter(selectedFromIso, blockedRanges)
     : null;
+
+  const [displayMonth, setDisplayMonth] = useState<Date>(
+    () => selectedRange?.from ?? new Date()
+  );
+  const [syncedFromIso, setSyncedFromIso] = useState(selectedFromIso);
+
+  // When dates are edited manually in the form to a month outside the visible
+  // 2-month window, navigate the calendar so both views stay synchronized.
+  if (selectedFromIso && selectedFromIso !== syncedFromIso) {
+    setSyncedFromIso(selectedFromIso);
+    if (selectedRange?.from) {
+      const visibleStart =
+        displayMonth.getFullYear() * 12 + displayMonth.getMonth();
+      const targetMonth =
+        selectedRange.from.getFullYear() * 12 + selectedRange.from.getMonth();
+      if (targetMonth < visibleStart || targetMonth > visibleStart + 1) {
+        setDisplayMonth(
+          new Date(
+            selectedRange.from.getFullYear(),
+            selectedRange.from.getMonth(),
+            1
+          )
+        );
+      }
+    }
+  }
 
   /**
    * Determines whether a calendar date is a checkout-only boundary date
@@ -110,6 +137,8 @@ export default function AvailabilityCalendar({
       <DayPicker
         mode="range"
         numberOfMonths={2}
+        month={displayMonth}
+        onMonthChange={setDisplayMonth}
         disabled={disabledDates}
         excludeDisabled
         selected={selectedRange}

@@ -48,7 +48,7 @@
     "amenitiesListSubtitle": "Todo lo que necesitas para una estadía cómoda en un entorno residencial tranquilo, apartado de la calle.",
     "amenitiesList": [
       "Piscina climatizada todo el año",
-      "Limpieza semanal opcional por MXN $500 por servicio",
+      "Limpieza semanal opcional por {housekeepingFee} por servicio",
       "Administración de la propiedad en el sitio",
       "Dos habitaciones separadas y dos baños completos",
       "Ocupación máxima de cuatro huéspedes",
@@ -76,28 +76,25 @@
     "seasons": {
       "low": {
         "title": "Temporada Baja",
-        "dates": "1 de junio – 31 de octubre",
         "badge": "Mejores Tarifas",
         "description": "Disfruta de un Puerto Vallarta más tranquilo, clima tropical, menos multitudes y nuestras mejores tarifas por noche."
       },
       "shoulder": {
         "title": "Temporada Media",
-        "dates": "1 – 31 de mayo y 1 – 30 de noviembre",
         "badge": "Excelente Valor",
         "description": "Un gran equilibrio entre valor, clima agradable y menos visitantes."
       },
       "high": {
         "title": "Temporada Alta",
-        "dates": "1 de diciembre – 30 de abril",
         "badge": "Invierno y Primavera",
         "description": "La popular temporada de invierno y principios de primavera de Puerto Vallarta, con días cálidos y clima generalmente más seco."
       },
       "holiday": {
         "title": "Temporada Festiva",
-        "dates": "20 de diciembre – 4 de enero y Semana Santa",
         "badge": "Tiene Precedencia",
         "description": "Períodos de viaje de alta demanda que incluyen Navidad, Año Nuevo y Semana Santa.",
-        "footnote": "Las tarifas festivas tienen precedencia sobre todas las demás tarifas de temporada. Las fechas de Semana Santa cambian cada año."
+        "upcomingSemanaSantaLabel": "Próxima Semana Santa:",
+        "footnote": "Las tarifas festivas tienen precedencia sobre todas las demás tarifas de temporada. Las fechas de Semana Santa se calculan dinámicamente cada año."
       }
     },
     "notes": {
@@ -106,8 +103,8 @@
         "Todas las tarifas están en USD, por noche, por el condominio completo de dos habitaciones y dos baños (hasta cuatro huéspedes registrados) — no por persona.",
         "Las tarifas están sujetas a disponibilidad.",
         "Las reservas que abarcan varias temporadas se calculan según la tarifa aplicable a cada noche.",
-        "Las tarifas festivas tienen precedencia sobre todas las demás temporadas (Navidad, Año Nuevo y fechas anuales de Semana Santa).",
-        "Las tarifas mostradas corresponden al alojamiento por noche. La limpieza semanal opcional está disponible por MXN $500 por servicio; cualquier otro detalle aplicable se confirma directamente con los propietarios antes de reservar."
+        "Las tarifas festivas tienen precedencia sobre todas las demás temporadas (Navidad, Año Nuevo y fechas de Semana Santa calculadas cada año).",
+        "Las tarifas mostradas corresponden al alojamiento por noche. La limpieza semanal opcional está disponible por {housekeepingFee} por servicio; cualquier otro detalle aplicable se confirma directamente con los propietarios antes de reservar."
       ]
     },
     "directBooking": {
@@ -254,7 +251,7 @@
       },
       "cleaning": {
         "label": "Limpieza:",
-        "value": "El servicio de limpieza semanal opcional está disponible por MXN $500 por servicio. Por favor, coordina con anticipación si deseas programarlo."
+        "value": "El servicio de limpieza semanal opcional está disponible por {housekeepingFee} por servicio. Por favor, coordina con anticipación si deseas programarlo."
       },
       "grill": {
         "label": "Parrilla:",
@@ -306,7 +303,7 @@
       "invalidDates": "Por favor, ingresa fechas de entrada y salida válidas.",
       "pastDate": "La fecha de entrada no puede estar en el pasado (hora local de Puerto Vallarta).",
       "reversedDates": "La fecha de salida debe ser posterior a la fecha de entrada.",
-      "minStay": "Tu estadía no cumple con el mínimo de noches requerido.",
+      "minStay": "La estancia mínima es de {minNights} noche(s).",
       "unavailableDates": "Las fechas seleccionadas incluyen noches no disponibles. Por favor, elige fechas disponibles."
     },
     "estimate": {

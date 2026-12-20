@@ -4,16 +4,20 @@ import {
   PricingConfig,
   calculateStayPricing,
   formatCalendarDate,
+  formatIsoDateRange,
   formatMxn,
   formatSeasonDateSummary,
   formatStayQuoteForEmail,
   formatUsd,
   formatUsdAmount,
+  getEasterSundayIso,
   getFirstBlockedNightAfter,
   getOrderedSeasons,
   getPuertoVallartaTodayIso,
   getSeasonForDate,
+  getSemanaSantaRange,
   getStartingNightlyRateUsd,
+  getUpcomingSemanaSantaRange,
   isCheckoutOnlyBoundaryDate,
   validateStayAvailability,
 } from "./pricing";
@@ -178,27 +182,100 @@ describe("Seasonal Pricing Configuration & Calculator (SSOT)", () => {
       });
     });
 
-    it("overrides High Season during Christmas/New Year and configurable Semana Santa", () => {
+    it("computes Gregorian Easter Sunday accurately across decades, leap years, and century years", () => {
+      expect(getEasterSundayIso(2024)).toBe("2024-03-31");
+      expect(getEasterSundayIso(2025)).toBe("2025-04-20");
+      expect(getEasterSundayIso(2026)).toBe("2026-04-05");
+      expect(getEasterSundayIso(2027)).toBe("2027-03-28");
+      expect(getEasterSundayIso(2028)).toBe("2028-04-16"); // leap year
+      expect(getEasterSundayIso(2029)).toBe("2029-04-01");
+      expect(getEasterSundayIso(2030)).toBe("2030-04-21");
+      expect(getEasterSundayIso(2035)).toBe("2035-03-25");
+      expect(getEasterSundayIso(2038)).toBe("2038-04-25"); // latest possible Easter
+      expect(getEasterSundayIso(2100)).toBe("2100-03-28"); // non-leap century year
+    });
+
+    it("applies Holiday rate dynamically from Palm Sunday through Easter Sunday inclusive for any year", () => {
+      // Christmas / New Year
       expect(getSeasonForDate("2026-12-19").id).toBe("high");
       expect(getSeasonForDate("2026-12-20").id).toBe("holiday");
       expect(getSeasonForDate("2027-01-04").id).toBe("holiday");
       expect(getSeasonForDate("2027-01-05").id).toBe("high");
 
-      // 2026 Semana Santa: 2026-03-29 through 2026-04-05
+      // 2026 Semana Santa (crosses March -> April): Palm Sunday Mar 29 – Easter Apr 5
+      expect(getSemanaSantaRange(2026)).toEqual({
+        start: "2026-03-29",
+        end: "2026-04-05",
+      });
       expect(getSeasonForDate("2026-03-28").id).toBe("high");
       expect(getSeasonForDate("2026-03-29").id).toBe("holiday");
       expect(getSeasonForDate("2026-04-05").id).toBe("holiday");
       expect(getSeasonForDate("2026-04-06").id).toBe("high");
 
-      // Custom year override
-      const customConfig: PricingConfig = {
+      // Distant future year 2038 (no hardcoded table): Palm Sunday Apr 18 – Easter Apr 25
+      expect(getSemanaSantaRange(2038)).toEqual({
+        start: "2038-04-18",
+        end: "2038-04-25",
+      });
+      expect(getSeasonForDate("2038-04-17").id).toBe("high");
+      expect(getSeasonForDate("2038-04-18").id).toBe("holiday");
+      expect(getSeasonForDate("2038-04-25").id).toBe("holiday");
+      expect(getSeasonForDate("2038-04-26").id).toBe("high");
+    });
+
+    it("supports configurable Semana Santa offsets across display, calculator, and email", () => {
+      // Extend holiday period through Semana de Pascua (-7 through +7)
+      const extendedConfig: PricingConfig = {
         ...PRICING_CONFIG,
-        semanaSantaRanges: {
-          2031: { start: "2031-04-06", end: "2031-04-13" },
-        },
+        semanaSanta: { startOffsetDays: -7, endOffsetDays: 7 },
       };
-      expect(getSeasonForDate("2031-04-06", customConfig).id).toBe("holiday");
-      expect(getSeasonForDate("2031-04-14", customConfig).id).toBe("high");
+
+      // 2027 Easter = Mar 28 => Mar 21 through Apr 4
+      const extendedRange = getUpcomingSemanaSantaRange(
+        "2027-01-15",
+        extendedConfig
+      );
+      expect(extendedRange).toEqual({
+        start: "2027-03-21",
+        end: "2027-04-04",
+      });
+      expect(formatIsoDateRange(extendedRange, "en")).toBe(
+        "March 21 – April 4, 2027"
+      );
+
+      // Stay Apr 3 -> Apr 6: Apr 3, Apr 4 (2 Holiday) + Apr 5 (1 High)
+      const extendedEstimate = calculateStayPricing(
+        "2027-04-03",
+        "2027-04-06",
+        extendedConfig
+      );
+      expect(extendedEstimate.breakdown).toEqual([
+        { seasonId: "holiday", nights: 2, nightlyRateUsd: 175, subtotalUsd: 350 },
+        { seasonId: "high", nights: 1, nightlyRateUsd: 125, subtotalUsd: 125 },
+      ]);
+      const emailQuote = formatStayQuoteForEmail(extendedEstimate, {
+        config: extendedConfig,
+      });
+      expect(emailQuote).toContain("2 nights — Holiday Season @ $175: $350");
+      expect(emailQuote).toContain("1 night — High Season @ $125: $125");
+
+      // Shorten holiday period to Holy Thursday through Easter Sunday (-3 through 0)
+      const shortenedConfig: PricingConfig = {
+        ...PRICING_CONFIG,
+        semanaSanta: { startOffsetDays: -3, endOffsetDays: 0 },
+      };
+      expect(getSemanaSantaRange(2027, shortenedConfig)).toEqual({
+        start: "2027-03-25",
+        end: "2027-03-28",
+      });
+      expect(getSeasonForDate("2027-03-24", shortenedConfig).id).toBe("high");
+      expect(getSeasonForDate("2027-03-25", shortenedConfig).id).toBe("holiday");
+
+      // Upcoming range rolls over to next year once current year's Easter has passed
+      expect(getUpcomingSemanaSantaRange("2027-04-01")).toEqual({
+        start: "2028-04-09",
+        end: "2028-04-16",
+      });
     });
 
     it("handles DST transitions without off-by-one night errors", () => {

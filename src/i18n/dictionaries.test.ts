@@ -34,13 +34,13 @@ describe("i18n Dictionaries", () => {
       const dict = await getDictionary(locale);
       const serialized = JSON.stringify(dict);
 
-      // All four seasons must be present with title, dates, and description
+      // All four seasons must be present with title and description (dates come from PRICING_CONFIG SSOT)
       for (const seasonKey of ["low", "shoulder", "high", "holiday"] as const) {
         expect(dict.pricing.seasons[seasonKey].title.length).toBeGreaterThan(0);
-        expect(dict.pricing.seasons[seasonKey].dates.length).toBeGreaterThan(0);
         expect(
           dict.pricing.seasons[seasonKey].description.length
         ).toBeGreaterThan(0);
+        expect("dates" in dict.pricing.seasons[seasonKey]).toBe(false);
       }
 
       // Must not advertise a fixed percentage of savings (e.g., 15%)
@@ -54,9 +54,13 @@ describe("i18n Dictionaries", () => {
       // Must accurately list all 13 property amenities
       expect(dict.condoIntro.amenitiesList).toHaveLength(13);
 
-      // Must accurately state optional weekly housekeeping in MXN $500
-      expect(dict.policies.additional.cleaning.value).toContain("500");
-      expect(dict.policies.additional.cleaning.value).toContain("MXN");
+      // Optional housekeeping fee must reference {housekeepingFee} SSOT placeholder (not hardcoded 500)
+      expect(dict.policies.additional.cleaning.value).toContain(
+        "{housekeepingFee}"
+      );
+      expect(dict.condoIntro.amenitiesList[1]).toContain("{housekeepingFee}");
+      expect(serialized).not.toContain("MXN $500");
+      expect(serialized).not.toContain("500 $ MXN");
     }
   });
 });
