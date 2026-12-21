@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBlockedDates } from "@/lib/calendar";
+import { getUsdMxnExchangeRate } from "@/lib/exchangeRate";
 import { cookies } from "next/headers";
 import BookingSection from "@/components/BookingSection";
 import Testimonials from "@/components/Testimonials";
@@ -22,7 +23,10 @@ import {
  * @returns Server-rendered home page.
  */
 export default async function Home() {
-  const blockedDates = await getBlockedDates();
+  const [blockedDates, exchangeRate] = await Promise.all([
+    getBlockedDates(),
+    getUsdMxnExchangeRate(),
+  ]);
 
   // Read feature flags
   const cookieStore = await cookies();
@@ -416,7 +420,7 @@ export default async function Home() {
       <Testimonials />
 
       {/* Pricing */}
-      {showRates && <Pricing />}
+      {showRates && <Pricing exchangeRate={exchangeRate} />}
 
       {/* House Rules */}
       <Policies />
@@ -428,6 +432,7 @@ export default async function Home() {
         locale={locale}
         showRates={showRates}
         seasonTitles={seasonTitles}
+        exchangeRate={exchangeRate}
       />
     </div>
   );

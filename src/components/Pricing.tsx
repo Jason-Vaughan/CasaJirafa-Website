@@ -2,33 +2,50 @@ import React from "react";
 import { cookies } from "next/headers";
 import { getDictionary, Locale } from "@/i18n/dictionaries";
 import {
+  ExchangeRateQuote,
   PRICING_CONFIG,
+  convertMxnToUsd,
   formatIsoDateRange,
   formatMxn,
   formatSeasonDateSummary,
   formatUsd,
+  getDefaultExchangeRateQuote,
   getOrderedSeasons,
   getUpcomingSemanaSantaRange,
 } from "@/lib/pricing";
+
+interface PricingProps {
+  exchangeRate?: ExchangeRateQuote;
+}
 
 /**
  * Renders the seasonal direct-booking "Rates & Seasons" section, including
  * transparent rate cards, pricing disclosures, direct-booking benefits, and
  * the alternative Airbnb booking option.
  *
+ * @param props - Optional live USD/MXN exchange rate quote for cleaning fee display.
  * @returns Server-rendered Rates & Seasons section.
  */
-export default async function Pricing() {
+export default async function Pricing({ exchangeRate }: PricingProps = {}) {
   const cookieStore = await cookies();
   const locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) || "en";
   const dict = await getDictionary(locale);
   const seasons = getOrderedSeasons();
+  const resolvedRate = exchangeRate ?? getDefaultExchangeRateQuote();
   const upcomingSemanaSanta = formatIsoDateRange(
     getUpcomingSemanaSantaRange(),
     locale
   );
   const housekeepingFee = formatMxn(
     PRICING_CONFIG.optionalHousekeepingMxn,
+    locale
+  );
+  const checkoutCleaningFee = formatMxn(
+    PRICING_CONFIG.mandatoryCheckoutCleaningMxn,
+    locale
+  );
+  const checkoutCleaningUsd = formatUsd(
+    convertMxnToUsd(PRICING_CONFIG.mandatoryCheckoutCleaningMxn, resolvedRate),
     locale
   );
 
@@ -132,7 +149,12 @@ export default async function Pricing() {
                   aria-hidden="true"
                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c54b34]"
                 />
-                <span>{item.replace("{housekeepingFee}", housekeepingFee)}</span>
+                <span>
+                  {item
+                    .replace("{housekeepingFee}", housekeepingFee)
+                    .replace("{checkoutCleaningFee}", checkoutCleaningFee)
+                    .replace("{checkoutCleaningUsd}", checkoutCleaningUsd)}
+                </span>
               </li>
             ))}
           </ul>

@@ -104,7 +104,7 @@
         "Las tarifas están sujetas a disponibilidad.",
         "Las reservas que abarcan varias temporadas se calculan según la tarifa aplicable a cada noche.",
         "Las tarifas festivas tienen precedencia sobre todas las demás temporadas (Navidad, Año Nuevo y fechas de Semana Santa calculadas cada año).",
-        "Las tarifas mostradas corresponden al alojamiento por noche. La limpieza semanal opcional está disponible por {housekeepingFee} por servicio; cualquier otro detalle aplicable se confirma directamente con los propietarios antes de reservar."
+        "Las tarifas mostradas corresponden al alojamiento por noche. Se aplica una tarifa obligatoria de limpieza final de {checkoutCleaningFee} (aprox. {checkoutCleaningUsd}) por estadía. La limpieza semanal opcional está disponible por {housekeepingFee} por servicio."
       ]
     },
     "directBooking": {
@@ -170,7 +170,7 @@
   },
   "hosts": {
     "title": "Conoce a tus Anfitriones",
-    "p1": "Jason es ingeniero multimedia profesional y músico. Rosie es maquilladora profesional y asesora de belleza. Disfrutamos viajar, la buena comida, buena música, gente divertida, el buceo y el senderismo.",
+    "p1": "Jason es ingeniero multimedia y músico. Rosie es maquilladora y asesora de belleza. Disfrutamos viajar, la buena comida, buena música, gente divertida, el buceo y el senderismo.",
     "p2": "Aunque trabajamos en San Francisco, nos encanta Puerto Vallarta y venimos lo más posible. ¡Estaremos encantados de compartir nuestra experiencia y conocimiento de la zona para que aproveches tu visita al máximo!",
     "badge": "13 Años de Experiencia como Anfitriones"
   },
@@ -251,7 +251,7 @@
       },
       "cleaning": {
         "label": "Limpieza:",
-        "value": "El servicio de limpieza semanal opcional está disponible por {housekeepingFee} por servicio. Por favor, coordina con anticipación si deseas programarlo."
+        "value": "Se aplica una tarifa obligatoria de limpieza al finalizar la estadía de {checkoutCleaningFee}. También ofrecemos limpieza semanal opcional por {housekeepingFee} por servicio — por favor, coordina con anticipación si deseas programarla."
       },
       "grill": {
         "label": "Parrilla:",
@@ -315,6 +315,8 @@
       "nightSingular": "noche",
       "nightPlural": "noches",
       "subtotalLabel": "Subtotal de alojamiento",
+      "checkoutCleaningLabel": "Tarifa de limpieza final",
+      "fxReferenceTemplate": "Convertido a {effectiveRate} MXN/USD efectivo ({midMarketRate} tipo de cambio base − {spreadPct}% margen de conversión/procesamiento · {rateDate})",
       "estimatedTotalLabel": "Costo estimado de la estadía",
       "additionalChargesLabel": "Impuestos y cargos configurados",
       "entireCondoNote": "Las tarifas son por el condominio completo, con capacidad para hasta cuatro huéspedes.",

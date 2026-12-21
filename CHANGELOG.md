@@ -11,9 +11,11 @@ All notable changes to CasaJirafa-Website are documented in this file.
 - Enhanced `src/components/AvailabilityCalendar.tsx` and `src/app/globals.css` with Puerto Vallarta local-date past disabling, `excludeDisabled`, checkout-only boundary day selection/styling, and a calendar legend distinguishing Available, Checkout only, and Unavailable dates.
 - Upgraded `src/app/actions/sendInquiry.ts` to revalidate live availability, recalculate seasonal quotes on the server from `PRICING_CONFIG` (never trusting client totals), detect stale quotes before emailing, and include identical itemized breakdowns in both owner inquiry and guest confirmation emails.
 - Added value positioning ("More space. More comfort. More Vallarta."), ideal-guest highlights, and complete 13-item property amenities grid to the home page in English, Spanish, and French, and documented pricing configuration maintenance in `README.md` and `FEATURES.md`.
-- Added comprehensive unit, server-action, and component tests covering every pricing, calendar, synchronization, availability, and email acceptance criterion.
+- Added live USD→MXN exchange rate lookup (`src/lib/exchangeRate.ts`) with a configurable 3.75% conversion/processing spread (`20.00 -> 19.25 MXN/USD`) to convert the mandatory end-of-stay checkout cleaning fee (`MXN $500`) into USD across the Rates section, live "Your Stay" calculator, and both owner/guest inquiry emails with full FX rate auditability.
+- Added comprehensive unit, server-action, FX, and component tests covering every pricing, calendar, synchronization, availability, and email acceptance criterion.
 
 ### Changed
+- Removed the word `"professional"` (and ES/FR equivalents) from the Meet Your Hosts bio across `en.json`, `es.json`, and `fr.json`.
 - Updated property amenity and policy copy across `en.json`, `es.json`, and `fr.json` to reflect the year-round heated pool and optional weekly housekeeping (MXN $500 per service), and removed fixed 15% savings claims.
 - Aligned `ff_rates` default handling in `src/app/[locale]/page.tsx` with `Navbar.tsx` and `FeatureMatrix.tsx` so the "Rates" navigation anchor works reliably on `stage`.
 - Added localized "Rates & Seasons" and "Book on Airbnb" links to `src/components/Footer.tsx`.

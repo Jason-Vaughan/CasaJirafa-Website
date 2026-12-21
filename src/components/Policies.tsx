@@ -15,6 +15,10 @@ export default async function Policies() {
     PRICING_CONFIG.optionalHousekeepingMxn,
     locale
   );
+  const checkoutCleaningFee = formatMxn(
+    PRICING_CONFIG.mandatoryCheckoutCleaningMxn,
+    locale
+  );
 
   return (
     <section className="py-24 bg-stone-50 border-t border-stone-200">
@@ -79,10 +83,9 @@ export default async function Policies() {
               </li>
               <li>
                 <strong className="text-stone-900">{dict.policies.additional.cleaning.label}</strong>{" "}
-                {dict.policies.additional.cleaning.value.replace(
-                  "{housekeepingFee}",
-                  housekeepingFee
-                )}
+                {dict.policies.additional.cleaning.value
+                  .replace("{checkoutCleaningFee}", checkoutCleaningFee)
+                  .replace("{housekeepingFee}", housekeepingFee)}
               </li>
               <li>
                 <strong className="text-stone-900">{dict.policies.additional.grill.label}</strong> {dict.policies.additional.grill.value}

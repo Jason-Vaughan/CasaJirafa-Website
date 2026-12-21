@@ -1,9 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { sendInquiryAction } from "./sendInquiry";
-import { calculateStayPricing } from "@/lib/pricing";
+import {
+  PRICING_CONFIG,
+  buildExchangeRateQuote,
+  calculateStayPricing,
+} from "@/lib/pricing";
 
 const sendEmailMock = vi.fn();
 const getBlockedDatesMock = vi.fn();
+const getUsdMxnExchangeRateMock = vi.fn();
+
+const FIXED_FX_QUOTE = buildExchangeRateQuote(20.0, "2026-12-20", "frankfurter");
 
 vi.mock("resend", () => ({
   Resend: vi.fn().mockImplementation(function () {
@@ -19,15 +26,26 @@ vi.mock("@/lib/calendar", () => ({
   getBlockedDates: (...args: unknown[]) => getBlockedDatesMock(...args),
 }));
 
+vi.mock("@/lib/exchangeRate", () => ({
+  getUsdMxnExchangeRate: (...args: unknown[]) =>
+    getUsdMxnExchangeRateMock(...args),
+}));
+
 describe("sendInquiryAction (Server-Side Quote & Availability Verification)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getBlockedDatesMock.mockResolvedValue([]);
+    getUsdMxnExchangeRateMock.mockResolvedValue(FIXED_FX_QUOTE);
     sendEmailMock.mockResolvedValue({ data: { id: "msg_123" }, error: null });
   });
 
   it("recalculates pricing on the server and sends matching itemized breakdown to both owners and guest", async () => {
-    const expected = calculateStayPricing("2027-11-28", "2027-12-05");
+    const expected = calculateStayPricing(
+      "2027-11-28",
+      "2027-12-05",
+      PRICING_CONFIG,
+      FIXED_FX_QUOTE
+    );
 
     const formData = new FormData();
     formData.set("name", "Alex Rivera");
@@ -38,6 +56,7 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
     formData.set("housekeeping", "yes");
     formData.set("message", "Excited to visit Vallarta!");
     formData.set("quotedSubtotalUsd", String(expected.subtotalUsd));
+    formData.set("quotedTotalUsd", String(expected.estimatedTotalUsd));
     formData.set("quotedSignature", expected.quoteSignature);
 
     const result = await sendInquiryAction(formData);
@@ -63,7 +82,9 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
     );
     expect(hostPayload.text).toContain("4 nights — High Season @ $125: $500");
     expect(hostPayload.text).toContain("Accommodation subtotal: $815");
-    expect(hostPayload.text).toContain("Estimated stay cost: $815 USD");
+    expect(hostPayload.text).toContain("Checkout cleaning fee (MXN $500): $26");
+    expect(hostPayload.text).toContain("19.25 MXN/USD effective");
+    expect(hostPayload.text).toContain("Estimated stay cost: $841 USD");
     expect(hostPayload.text).toContain(
       "Optional Weekly Housekeeping: Requested (MXN $500"
     );
@@ -75,7 +96,8 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
       "3 nights — Shoulder Season @ $105: $315"
     );
     expect(guestPayload.text).toContain("4 nights — High Season @ $125: $500");
-    expect(guestPayload.text).toContain("Estimated stay cost: $815 USD");
+    expect(guestPayload.text).toContain("Checkout cleaning fee (MXN $500): $26");
+    expect(guestPayload.text).toContain("Estimated stay cost: $841 USD");
     expect(guestPayload.text).toContain(
       "Optional Weekly Housekeeping: Requested (MXN $500"
     );
@@ -97,7 +119,7 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
     expect(result.priceChanged).toBe(true);
     expect(result.code).toBe("price_changed");
     expect(result.updatedEstimate?.subtotalUsd).toBe(815);
-    expect(result.updatedEstimate?.estimatedTotalUsd).toBe(815);
+    expect(result.updatedEstimate?.estimatedTotalUsd).toBe(841);
     expect(sendEmailMock).not.toHaveBeenCalled();
   });
 
@@ -125,9 +147,15 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
 
   it("applies dynamically calculated Gregorian Easter Semana Santa holiday rates for distant future years", async () => {
     // 2035 Easter = March 25 => Palm Sunday March 18 – Easter Sunday March 25
-    // Stay: Mar 17 (1 High @ $125) + Mar 18, 19 (2 Holiday @ $175) = $475 USD
-    const expected = calculateStayPricing("2035-03-17", "2035-03-20");
+    // Stay: Mar 17 (1 High @ $125) + Mar 18, 19 (2 Holiday @ $175) = $475 + $26 cleaning = $501 USD
+    const expected = calculateStayPricing(
+      "2035-03-17",
+      "2035-03-20",
+      PRICING_CONFIG,
+      FIXED_FX_QUOTE
+    );
     expect(expected.subtotalUsd).toBe(475);
+    expect(expected.estimatedTotalUsd).toBe(501);
 
     const formData = new FormData();
     formData.set("name", "Samira Lopez");
@@ -136,6 +164,7 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
     formData.set("checkin", "2035-03-17");
     formData.set("checkout", "2035-03-20");
     formData.set("quotedSubtotalUsd", String(expected.subtotalUsd));
+    formData.set("quotedTotalUsd", String(expected.estimatedTotalUsd));
     formData.set("quotedSignature", expected.quoteSignature);
 
     const result = await sendInquiryAction(formData);
@@ -147,8 +176,8 @@ describe("sendInquiryAction (Server-Side Quote & Availability Verification)", ()
     );
     expect(hostPayload.text).toContain("1 night — High Season @ $125: $125");
     expect(hostPayload.text).toContain("2 nights — Holiday Season @ $175: $350");
-    expect(hostPayload.text).toContain("Estimated stay cost: $475 USD");
-    expect(guestPayload.text).toContain("Estimated stay cost: $475 USD");
+    expect(hostPayload.text).toContain("Estimated stay cost: $501 USD");
+    expect(guestPayload.text).toContain("Estimated stay cost: $501 USD");
   });
 
   it("rejects invalid guest counts exceeding Condo max occupancy", async () => {

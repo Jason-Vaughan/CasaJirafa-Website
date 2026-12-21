@@ -104,7 +104,7 @@
         "Les tarifs sont soumis à disponibilité.",
         "Les réservations couvrant plusieurs saisons sont facturées selon le tarif applicable à chaque nuit.",
         "Les tarifs de la saison des fêtes prévalent sur tous les autres tarifs saisonniers (Noël, Nouvel An et dates de la Semana Santa calculées chaque année).",
-        "Les tarifs affichés concernent l'hébergement par nuit. Un ménage hebdomadaire optionnel est disponible pour {housekeepingFee} par service ; tout autre détail applicable est confirmé directement avec les propriétaires avant la réservation."
+        "Les tarifs affichés concernent l'hébergement par nuit. Des frais obligatoires de ménage de fin de séjour de {checkoutCleaningFee} (env. {checkoutCleaningUsd}) s'appliquent à chaque séjour. Un ménage hebdomadaire optionnel est disponible pour {housekeepingFee} par service."
       ]
     },
     "directBooking": {
@@ -170,7 +170,7 @@
   },
   "hosts": {
     "title": "Rencontrez vos Hôtes",
-    "p1": "Jason est un ingénieur multimédia professionnel et musicien. Rosie est maquilleuse professionnelle et conseillère en beauté. Nous aimons voyager, la bonne nourriture, la bonne musique, les gens amusants, la plongée et la randonnée.",
+    "p1": "Jason est un ingénieur multimédia et musicien. Rosie est maquilleuse et conseillère en beauté. Nous aimons voyager, la bonne nourriture, la bonne musique, les gens amusants, la plongée et la randonnée.",
     "p2": "Bien que nous travaillions à San Francisco, nous adorons Puerto Vallarta et y venons le plus souvent possible. Nous serons ravis de partager notre expérience et nos connaissances de la région pour que vous profitiez au maximum de votre visite !",
     "badge": "13 Ans d'Expérience d'Hébergement"
   },
@@ -251,7 +251,7 @@
       },
       "cleaning": {
         "label": "Ménage :",
-        "value": "Un service de ménage hebdomadaire optionnel est disponible pour {housekeepingFee} par service. Veuillez vous coordonner à l'avance si vous souhaitez le planifier."
+        "value": "Des frais obligatoires de ménage de fin de séjour de {checkoutCleaningFee} s'appliquent à chaque séjour. Un service de ménage hebdomadaire optionnel est également disponible pour {housekeepingFee} par service — veuillez vous coordonner à l'avance si vous souhaitez le planifier."
       },
       "grill": {
         "label": "Barbecue :",
@@ -315,6 +315,8 @@
       "nightSingular": "nuit",
       "nightPlural": "nuits",
       "subtotalLabel": "Sous-total d'hébergement",
+      "checkoutCleaningLabel": "Frais de ménage de fin de séjour",
+      "fxReferenceTemplate": "Converti à {effectiveRate} MXN/USD effectif ({midMarketRate} taux de base − {spreadPct} % marge de conversion/traitement · {rateDate})",
       "estimatedTotalLabel": "Coût estimé du séjour",
       "additionalChargesLabel": "Taxes et frais configurés",
       "entireCondoNote": "Les tarifs s'entendent pour l'appartement entier, pouvant accueillir jusqu'à quatre voyageurs.",

@@ -139,8 +139,11 @@ describe("BookingSection (Live Reservation Price Calculator)", () => {
     expect(
       screen.getByText(/4 nights — High Season @ \$125/i)
     ).toBeInTheDocument();
+    expect(screen.getByTestId("checkout-cleaning-fee-usd")).toHaveTextContent(
+      "$26"
+    );
     expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
-      "$815 USD"
+      "$841 USD"
     );
   });
 
@@ -162,7 +165,7 @@ describe("BookingSection (Live Reservation Price Calculator)", () => {
     const checkinInput = screen.getByLabelText(/Check-in/i);
     const checkoutInput = screen.getByLabelText(/Check-out/i);
 
-    // Valid checkout on Dec 2 (first morning of blocked range): Nov 28 -> Dec 2 = 3 Shoulder + 1 High = $440 USD
+    // Valid checkout on Dec 2 (first morning of blocked range): Nov 28 -> Dec 2 = 3 Shoulder + 1 High = $440 + $26 cleaning = $466 USD
     fireEvent.change(checkinInput, { target: { value: "2027-11-28" } });
     fireEvent.change(checkoutInput, { target: { value: "2027-12-02" } });
 
@@ -170,16 +173,16 @@ describe("BookingSection (Live Reservation Price Calculator)", () => {
     expect(screen.getByText(/November 2027/i)).toBeInTheDocument();
     expect(screen.getByText("4 nights")).toBeInTheDocument();
     expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
-      "$440 USD"
+      "$466 USD"
     );
 
-    // Checking housekeeping must NOT alter the USD accommodation subtotal
+    // Checking housekeeping must NOT alter the USD total
     const housekeepingCheckbox = screen.getByLabelText(
       /optional weekly housekeeping/i
     );
     fireEvent.click(housekeepingCheckbox);
     expect(screen.getByTestId("estimated-stay-total")).toHaveTextContent(
-      "$440 USD"
+      "$466 USD"
     );
 
     // Manually extending checkout past unavailable night Dec 2 triggers inline validation & disables submit

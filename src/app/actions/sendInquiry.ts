@@ -2,6 +2,7 @@
 
 import { Resend } from "resend";
 import { getBlockedDates } from "@/lib/calendar";
+import { getUsdMxnExchangeRate } from "@/lib/exchangeRate";
 import {
   PRICING_CONFIG,
   StayPricingEstimate,
@@ -62,6 +63,7 @@ export async function sendInquiryAction(
       rawHousekeeping === "yes";
     const quotedSignature = String(formData.get("quotedSignature") ?? "").trim();
     const rawQuotedSubtotal = formData.get("quotedSubtotalUsd");
+    const rawQuotedTotal = formData.get("quotedTotalUsd");
 
     if (!name || !email || !checkin || !checkout) {
       return {
@@ -83,8 +85,11 @@ export async function sendInquiryAction(
       };
     }
 
-    // Revalidate live availability on the server before accepting the inquiry
-    const blockedDates = await getBlockedDates();
+    // Revalidate live availability and fetch live USD/MXN exchange rate in parallel
+    const [blockedDates, exchangeRate] = await Promise.all([
+      getBlockedDates(),
+      getUsdMxnExchangeRate(),
+    ]);
     const availability = validateStayAvailability(
       checkin,
       checkout,
@@ -99,13 +104,15 @@ export async function sendInquiryAction(
       };
     }
 
-    // Recalculate pricing strictly on the server from PRICING_CONFIG
+    // Recalculate pricing & FX cleaning fee strictly on the server from PRICING_CONFIG
     const serverEstimate = calculateStayPricing(
       availability.checkInIso,
-      availability.checkOutIso
+      availability.checkOutIso,
+      PRICING_CONFIG,
+      exchangeRate
     );
 
-    // Detect if pricing changed since the guest viewed their quote
+    // Detect if pricing or exchange-rate conversion changed since the guest viewed their quote
     const signatureMismatch =
       Boolean(quotedSignature) &&
       quotedSignature !== serverEstimate.quoteSignature;
@@ -113,8 +120,12 @@ export async function sendInquiryAction(
       rawQuotedSubtotal !== null &&
       String(rawQuotedSubtotal).trim() !== "" &&
       Number(rawQuotedSubtotal) !== serverEstimate.subtotalUsd;
+    const totalMismatch =
+      rawQuotedTotal !== null &&
+      String(rawQuotedTotal).trim() !== "" &&
+      Number(rawQuotedTotal) !== serverEstimate.estimatedTotalUsd;
 
-    if (signatureMismatch || subtotalMismatch) {
+    if (signatureMismatch || subtotalMismatch || totalMismatch) {
       return {
         success: false,
         code: "price_changed",

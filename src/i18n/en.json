@@ -104,7 +104,7 @@
         "Rates are subject to availability.",
         "Reservations spanning multiple seasons are priced according to the applicable rate for each night.",
         "Holiday pricing takes precedence over all other seasonal rates (Christmas, New Year's, and annually calculated Semana Santa dates).",
-        "Shown rates reflect nightly accommodation. Optional weekly housekeeping is available for {housekeepingFee} per service; any other applicable details are confirmed directly with the owners before booking."
+        "Shown rates reflect nightly accommodation. A mandatory end-of-stay checkout cleaning fee of {checkoutCleaningFee} (approx. {checkoutCleaningUsd}) applies to all stays. Optional weekly housekeeping is available for {housekeepingFee} per service."
       ]
     },
     "directBooking": {
@@ -170,7 +170,7 @@
   },
   "hosts": {
     "title": "Meet Your Hosts",
-    "p1": "Jason is a professional multimedia engineer and musician. Rosie is a professional makeup artist and beauty consultant. We enjoy travel, good food, great music, fun people, diving, and hiking.",
+    "p1": "Jason is a multimedia engineer and musician. Rosie is a makeup artist and beauty consultant. We enjoy travel, good food, great music, fun people, diving, and hiking.",
     "p2": "While we work in San Francisco, we love Puerto Vallarta and come here as much as possible. We are happy to share our experience and inside knowledge of the area to make the most of your visit!",
     "badge": "13 Years of Hosting Experience"
   },
@@ -250,8 +250,8 @@
         "value": "Our manager, Lupe, will assist with keys and basic information during your stay."
       },
       "cleaning": {
-        "label": "Housekeeping:",
-        "value": "Optional weekly housekeeping is available for {housekeepingFee} per service. Please coordinate in advance if you would like to schedule it."
+        "label": "Housekeeping & Checkout Cleaning:",
+        "value": "A mandatory end-of-stay checkout cleaning fee of {checkoutCleaningFee} applies to every stay. Optional weekly housekeeping is also available for {housekeepingFee} per service — please coordinate in advance if you would like to schedule it."
       },
       "grill": {
         "label": "Grill:",
@@ -315,6 +315,8 @@
       "nightSingular": "night",
       "nightPlural": "nights",
       "subtotalLabel": "Accommodation subtotal",
+      "checkoutCleaningLabel": "Checkout cleaning fee",
+      "fxReferenceTemplate": "Converted at {effectiveRate} MXN/USD effective ({midMarketRate} mid-market − {spreadPct}% conversion/processing spread · {rateDate})",
       "estimatedTotalLabel": "Estimated stay cost",
       "additionalChargesLabel": "Configured taxes & fees",
       "entireCondoNote": "Rates are for the entire condo, accommodating up to four guests.",

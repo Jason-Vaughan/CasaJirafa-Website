@@ -54,7 +54,15 @@ describe("i18n Dictionaries", () => {
       // Must accurately list all 13 property amenities
       expect(dict.condoIntro.amenitiesList).toHaveLength(13);
 
-      // Optional housekeeping fee must reference {housekeepingFee} SSOT placeholder (not hardcoded 500)
+      // Host bio must not contain the unnecessary word "professional" (or ES/FR equivalents)
+      expect(dict.hosts.p1.toLowerCase()).not.toMatch(
+        /professional|profesional|professionnel/
+      );
+
+      // Optional housekeeping & mandatory checkout cleaning fees must reference SSOT placeholders (not hardcoded 500)
+      expect(dict.policies.additional.cleaning.value).toContain(
+        "{checkoutCleaningFee}"
+      );
       expect(dict.policies.additional.cleaning.value).toContain(
         "{housekeepingFee}"
       );

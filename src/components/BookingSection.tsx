@@ -8,6 +8,7 @@ import AvailabilityCalendar, {
 import { BlockedDateRange } from "@/lib/calendar";
 import { sendInquiryAction } from "@/app/actions/sendInquiry";
 import {
+  ExchangeRateQuote,
   PRICING_CONFIG,
   SeasonId,
   StayPricingEstimate,
@@ -17,6 +18,7 @@ import {
   formatMxn,
   formatUsd,
   formatUsdAmount,
+  getDefaultExchangeRateQuote,
   getPuertoVallartaTodayIso,
   toIsoDateString,
   toLocalNoonDate,
@@ -37,15 +39,17 @@ interface BookingSectionProps {
   locale?: string;
   showRates?: boolean;
   seasonTitles?: Record<SeasonId, string>;
+  exchangeRate?: ExchangeRateQuote;
 }
 
 /**
  * Interactive direct-booking section combining the live availability calendar,
  * bidirectionally synchronized check-in/check-out inputs, live "Your Stay"
- * seasonal pricing summary, optional housekeeping preference, server-verified
- * inquiry submission, and alternative Airbnb booking link.
+ * seasonal pricing summary, mandatory FX-converted checkout cleaning fee,
+ * optional housekeeping preference, server-verified inquiry submission, and
+ * alternative Airbnb booking link.
  *
- * @param props - Blocked ranges, localized dictionary, locale, and display flags.
+ * @param props - Blocked ranges, localized dictionary, locale, FX quote, and display flags.
  * @returns Client-rendered booking section.
  */
 export default function BookingSection({
@@ -54,6 +58,7 @@ export default function BookingSection({
   locale = "en",
   showRates = true,
   seasonTitles = DEFAULT_SEASON_TITLES,
+  exchangeRate,
 }: BookingSectionProps) {
   const [checkinInput, setCheckinInput] = useState("");
   const [checkoutInput, setCheckoutInput] = useState("");
@@ -67,6 +72,10 @@ export default function BookingSection({
   const [priceChangedNotice, setPriceChangedNotice] = useState(false);
 
   const pvTodayIso = getPuertoVallartaTodayIso();
+  const resolvedExchangeRate = useMemo(
+    () => exchangeRate ?? getDefaultExchangeRateQuote(),
+    [exchangeRate]
+  );
   const housekeepingFeeFormatted = formatMxn(
     PRICING_CONFIG.optionalHousekeepingMxn,
     locale
@@ -103,8 +112,13 @@ export default function BookingSection({
     ) {
       return serverUpdatedEstimate;
     }
-    return calculateStayPricing(validation.checkInIso, validation.checkOutIso);
-  }, [showRates, validation, serverUpdatedEstimate]);
+    return calculateStayPricing(
+      validation.checkInIso,
+      validation.checkOutIso,
+      PRICING_CONFIG,
+      resolvedExchangeRate
+    );
+  }, [showRates, validation, serverUpdatedEstimate, resolvedExchangeRate]);
 
   const estimateCopy = dict.estimate ?? {
     heading: "YOUR STAY",
@@ -116,6 +130,9 @@ export default function BookingSection({
     nightSingular: "night",
     nightPlural: "nights",
     subtotalLabel: "Accommodation subtotal",
+    checkoutCleaningLabel: "Checkout cleaning fee",
+    fxReferenceTemplate:
+      "Converted at {effectiveRate} MXN/USD effective ({midMarketRate} mid-market − {spreadPct}% conversion/processing spread · {rateDate})",
     estimatedTotalLabel: "Estimated stay cost",
     additionalChargesLabel: "Configured taxes & fees",
     entireCondoNote:
@@ -243,6 +260,7 @@ export default function BookingSection({
 
     if (activeEstimate) {
       formData.set("quotedSubtotalUsd", String(activeEstimate.subtotalUsd));
+      formData.set("quotedTotalUsd", String(activeEstimate.estimatedTotalUsd));
       formData.set("quotedSignature", activeEstimate.quoteSignature);
     }
 
@@ -535,6 +553,62 @@ export default function BookingSection({
                             {formatUsdAmount(activeEstimate.subtotalUsd, locale)}
                           </span>
                         </div>
+
+                        {activeEstimate.checkoutCleaningFee && (
+                          <div className="space-y-1">
+                            <div className="flex items-baseline justify-between gap-3 text-sm text-stone-300">
+                              <span>
+                                {estimateCopy.checkoutCleaningLabel ??
+                                  "Checkout cleaning fee"}{" "}
+                                (
+                                {formatMxn(
+                                  activeEstimate.checkoutCleaningFee.mxnAmount,
+                                  locale
+                                )}
+                                )
+                              </span>
+                              <span
+                                data-testid="checkout-cleaning-fee-usd"
+                                className="font-medium text-white tabular-nums"
+                              >
+                                {formatUsdAmount(
+                                  activeEstimate.checkoutCleaningFee.usdAmount,
+                                  locale
+                                )}
+                              </span>
+                            </div>
+                            <p className="text-[11px] leading-snug text-stone-400">
+                              {(
+                                estimateCopy.fxReferenceTemplate ??
+                                "Converted at {effectiveRate} MXN/USD effective ({midMarketRate} mid-market − {spreadPct}% conversion/processing spread · {rateDate})"
+                              )
+                                .replace(
+                                  "{effectiveRate}",
+                                  activeEstimate.checkoutCleaningFee.exchangeRate.effectiveMxnPerUsd.toFixed(
+                                    2
+                                  )
+                                )
+                                .replace(
+                                  "{midMarketRate}",
+                                  activeEstimate.checkoutCleaningFee.exchangeRate.midMarketMxnPerUsd.toFixed(
+                                    2
+                                  )
+                                )
+                                .replace(
+                                  "{spreadPct}",
+                                  (
+                                    activeEstimate.checkoutCleaningFee
+                                      .exchangeRate.spreadPct * 100
+                                  ).toFixed(2)
+                                )
+                                .replace(
+                                  "{rateDate}",
+                                  activeEstimate.checkoutCleaningFee
+                                    .exchangeRate.rateDate
+                                )}
+                            </p>
+                          </div>
+                        )}
 
                         {activeEstimate.additionalCharges.length > 0 && (
                           <div className="space-y-1.5 pt-1 text-sm text-stone-300">

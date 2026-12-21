@@ -41,8 +41,9 @@ they rot.
 - **French Dictionary** — French translation strings. `src/i18n/fr.json`
 
 ## Server / API
-- **Pricing SSOT & Calculator** — Authoritative seasonal rates, date windows, Puerto Vallarta calendar validation, stay calculator, and email quote formatter. `src/lib/pricing.ts#PRICING_CONFIG`
-- **Pricing Tests** — Unit tests for seasonal boundaries, holiday precedence, multi-season stays, and availability validation. `src/lib/pricing.test.ts`
+- **Pricing SSOT & Calculator** — Authoritative seasonal rates, date windows, Gregorian Easter computus Semana Santa, Puerto Vallarta calendar validation, mandatory FX-converted checkout cleaning fee, stay calculator, and email quote formatter. `src/lib/pricing.ts#PRICING_CONFIG`
+- **Live USD/MXN Exchange Rate Fetcher** — Server-side FX rate lookup (Frankfurter primary, Open ER-API secondary, config fallback) with configurable conversion/processing spread. `src/lib/exchangeRate.ts#getUsdMxnExchangeRate`
+- **Pricing Tests** — Unit tests for seasonal boundaries, holiday precedence, multi-season stays, FX spread conversion, and availability validation. `src/lib/pricing.test.ts`
 - **Robots Generator** — Next.js robots.txt generator. `src/app/robots.ts`
 - **Sitemap Generator** — Next.js sitemap generator. `src/app/sitemap.ts`
 - **Send Inquiry Action** — Server action for sending booking inquiries via email. `src/app/actions/sendInquiry.ts`

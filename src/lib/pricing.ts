@@ -66,6 +66,36 @@ export interface SemanaSantaConfig {
   endOffsetDays: number;
 }
 
+export interface ExchangeRateConfig {
+  /**
+   * Percentage loss/spread applied to mid-market USD->MXN rate to account for
+   * currency conversion and payment processing fees.
+   * Derived from 20.00 -> 19.25 MXN/USD: (20 - 19.25) / 20 = 0.0375 (3.75%).
+   */
+  conversionSpreadPct: number;
+  /** Fallback mid-market MXN per 1 USD used only when live FX APIs are unreachable. */
+  fallbackMidMarketMxnPerUsd: number;
+}
+
+export interface ExchangeRateQuote {
+  /** Mid-market MXN per 1 USD from the FX feed (or fallback). */
+  midMarketMxnPerUsd: number;
+  /** Effective MXN per 1 USD after subtracting the conversion/processing spread. */
+  effectiveMxnPerUsd: number;
+  /** Spread fraction applied (e.g. 0.0375 for 3.75%). */
+  spreadPct: number;
+  /** Effective date reported by the FX source (YYYY-MM-DD). */
+  rateDate: string;
+  /** FX source identifier preserved on quotes and emails for auditability. */
+  source: "frankfurter" | "open-er-api" | "fallback";
+}
+
+export interface CheckoutCleaningFee {
+  mxnAmount: number;
+  usdAmount: number;
+  exchangeRate: ExchangeRateQuote;
+}
+
 export interface PricingConfig {
   currency: "USD";
   /** IANA timezone used for Puerto Vallarta local calendar dates. */
@@ -74,7 +104,12 @@ export interface PricingConfig {
   /** Minimum number of nights required for a direct booking inquiry. */
   minNights: number;
   airbnbUrl: string;
+  /** Mandatory end-of-stay checkout cleaning fee in MXN. */
+  mandatoryCheckoutCleaningMxn: number;
+  /** Optional weekly mid-stay housekeeping fee in MXN per service. */
   optionalHousekeepingMxn: number;
+  /** Live USD->MXN conversion spread and fallback configuration. */
+  exchangeRate: ExchangeRateConfig;
   /** Seasonal pricing tiers and their authoritative date windows. */
   seasons: Record<SeasonId, SeasonConfig>;
   /**
@@ -109,7 +144,9 @@ export interface StayPricingEstimate {
   nights: number;
   currency: "USD";
   subtotalUsd: number;
-  /** Total in USD including any confirmed USD additional charges. */
+  /** Mandatory end-of-stay checkout cleaning fee converted from MXN to USD. */
+  checkoutCleaningFee: CheckoutCleaningFee | null;
+  /** Total in USD including accommodation subtotal, checkout cleaning fee, and any confirmed USD charges. */
   estimatedTotalUsd: number;
   isMultiSeason: boolean;
   breakdown: SeasonBreakdownItem[];
@@ -150,7 +187,13 @@ export const PRICING_CONFIG: PricingConfig = {
   maxGuests: 4,
   minNights: 1,
   airbnbUrl: "https://airbnb.com/h/casa-jirafa",
+  mandatoryCheckoutCleaningMxn: 500,
   optionalHousekeepingMxn: 500,
+  exchangeRate: {
+    // 20.00 MXN/USD mid-market -> 19.25 MXN/USD net after fees = 3.75% spread
+    conversionSpreadPct: 0.0375,
+    fallbackMidMarketMxnPerUsd: 20.0,
+  },
   seasons: {
     low: {
       id: "low",
@@ -624,10 +667,78 @@ export function getSeasonForDate(
 }
 
 /**
- * Computes a deterministic signature string for a stay pricing estimate so the
- * server can verify whether pricing changed since the guest viewed their quote.
+ * Builds an {@link ExchangeRateQuote} by applying the configured conversion and
+ * processing spread to a mid-market USD->MXN exchange rate.
  *
- * @param estimate - Breakdown and total fields of a stay pricing estimate.
+ * @param midMarketMxnPerUsd - Mid-market MXN per 1 USD.
+ * @param rateDate - Rate date string (YYYY-MM-DD).
+ * @param source - FX provider identifier.
+ * @param config - Optional pricing configuration override.
+ * @returns Structured exchange rate quote with effective rate.
+ */
+export function buildExchangeRateQuote(
+  midMarketMxnPerUsd: number,
+  rateDate: string,
+  source: ExchangeRateQuote["source"],
+  config: PricingConfig = PRICING_CONFIG
+): ExchangeRateQuote {
+  const spreadPct = config.exchangeRate.conversionSpreadPct;
+  const effectiveMxnPerUsd = Number(
+    (midMarketMxnPerUsd * (1 - spreadPct)).toFixed(4)
+  );
+
+  return {
+    midMarketMxnPerUsd: Number(midMarketMxnPerUsd.toFixed(4)),
+    effectiveMxnPerUsd,
+    spreadPct,
+    rateDate,
+    source,
+  };
+}
+
+/**
+ * Returns a deterministic fallback {@link ExchangeRateQuote} using the
+ * configured fallback mid-market rate (20.00 MXN/USD -> 19.25 effective).
+ *
+ * @param config - Optional pricing configuration override.
+ * @returns Fallback exchange rate quote.
+ */
+export function getDefaultExchangeRateQuote(
+  config: PricingConfig = PRICING_CONFIG
+): ExchangeRateQuote {
+  return buildExchangeRateQuote(
+    config.exchangeRate.fallbackMidMarketMxnPerUsd,
+    getPuertoVallartaTodayIso(new Date(), config.timeZone),
+    "fallback",
+    config
+  );
+}
+
+/**
+ * Converts an MXN fee amount to its whole-dollar USD equivalent using the
+ * effective exchange rate (after conversion/processing spread), rounding up to
+ * the nearest whole USD so the owners never come up short on peso payouts.
+ *
+ * @param mxnAmount - Fee amount in Mexican pesos.
+ * @param exchangeRate - Exchange rate quote containing effectiveMxnPerUsd.
+ * @returns Whole-dollar USD equivalent.
+ */
+export function convertMxnToUsd(
+  mxnAmount: number,
+  exchangeRate: ExchangeRateQuote
+): number {
+  if (mxnAmount <= 0 || exchangeRate.effectiveMxnPerUsd <= 0) {
+    return 0;
+  }
+  return Math.ceil(mxnAmount / exchangeRate.effectiveMxnPerUsd);
+}
+
+/**
+ * Computes a deterministic signature string for a stay pricing estimate so the
+ * server can verify whether pricing or FX conversion changed since the guest
+ * viewed their quote.
+ *
+ * @param estimate - Breakdown, fees, and total fields of a stay pricing estimate.
  * @returns Deterministic signature string.
  */
 export function buildQuoteSignature(
@@ -637,6 +748,7 @@ export function buildQuoteSignature(
     | "checkOutIso"
     | "nights"
     | "subtotalUsd"
+    | "checkoutCleaningFee"
     | "estimatedTotalUsd"
     | "breakdown"
     | "additionalCharges"
@@ -645,26 +757,32 @@ export function buildQuoteSignature(
   const breakdownPart = estimate.breakdown
     .map((b) => `${b.seasonId}:${b.nights}:${b.nightlyRateUsd}`)
     .join("|");
+  const cleaningPart = estimate.checkoutCleaningFee
+    ? `clean=${estimate.checkoutCleaningFee.mxnAmount}mxn:${estimate.checkoutCleaningFee.usdAmount}usd`
+    : "clean=0";
   const chargesPart = estimate.additionalCharges
     .map((c) => `${c.id}:${c.amount}:${c.currency}`)
     .join("|");
-  return `${estimate.checkInIso}..${estimate.checkOutIso}|n=${estimate.nights}|sub=${estimate.subtotalUsd}|tot=${estimate.estimatedTotalUsd}|${breakdownPart}|chg=${chargesPart}`;
+  return `${estimate.checkInIso}..${estimate.checkOutIso}|n=${estimate.nights}|sub=${estimate.subtotalUsd}|${cleaningPart}|tot=${estimate.estimatedTotalUsd}|${breakdownPart}|chg=${chargesPart}`;
 }
 
 /**
- * Calculates the nightly seasonal breakdown and estimated accommodation
- * subtotal for a stay from check-in (inclusive) to check-out (exclusive).
+ * Calculates the nightly seasonal breakdown, mandatory end-of-stay checkout
+ * cleaning fee (converted from MXN using the effective USD/MXN rate), and
+ * estimated total for a stay from check-in (inclusive) to check-out (exclusive).
  * The check-out date is never billed as a night.
  *
  * @param checkIn - Check-in date (first night of stay).
  * @param checkOut - Check-out date (departure day; not billed).
  * @param config - Optional pricing configuration override.
+ * @param exchangeRate - Optional live USD->MXN exchange rate quote.
  * @returns Structured stay pricing estimate.
  */
 export function calculateStayPricing(
   checkIn: Date | string,
   checkOut: Date | string,
-  config: PricingConfig = PRICING_CONFIG
+  config: PricingConfig = PRICING_CONFIG,
+  exchangeRate?: ExchangeRateQuote
 ): StayPricingEstimate {
   const start = toLocalNoonDate(checkIn);
   const end = toLocalNoonDate(checkOut);
@@ -682,6 +800,7 @@ export function calculateStayPricing(
       nights: 0,
       currency: config.currency,
       subtotalUsd: 0,
+      checkoutCleaningFee: null,
       estimatedTotalUsd: 0,
       isMultiSeason: false,
       breakdown: [],
@@ -726,10 +845,25 @@ export function calculateStayPricing(
 
   const breakdown = Array.from(grouped.values());
   const subtotalUsd = breakdown.reduce((sum, item) => sum + item.subtotalUsd, 0);
+
+  const resolvedRate = exchangeRate ?? getDefaultExchangeRateQuote(config);
+  const checkoutCleaningFee: CheckoutCleaningFee | null =
+    config.mandatoryCheckoutCleaningMxn > 0
+      ? {
+          mxnAmount: config.mandatoryCheckoutCleaningMxn,
+          usdAmount: convertMxnToUsd(
+            config.mandatoryCheckoutCleaningMxn,
+            resolvedRate
+          ),
+          exchangeRate: resolvedRate,
+        }
+      : null;
+
   const additionalUsd = config.additionalCharges
     .filter((charge) => charge.currency === "USD")
     .reduce((sum, charge) => sum + charge.amount, 0);
-  const estimatedTotalUsd = subtotalUsd + additionalUsd;
+  const estimatedTotalUsd =
+    subtotalUsd + (checkoutCleaningFee?.usdAmount ?? 0) + additionalUsd;
 
   const resultBase = {
     checkInIso,
@@ -737,6 +871,7 @@ export function calculateStayPricing(
     nights: nightlyDetails.length,
     currency: config.currency,
     subtotalUsd,
+    checkoutCleaningFee,
     estimatedTotalUsd,
     isMultiSeason: breakdown.length > 1,
     breakdown,
@@ -986,6 +1121,18 @@ export function formatStayQuoteForEmail(
     return `  - ${item.nights} ${rowNightWord} — ${labels[item.seasonId]} @ ${formatUsdAmount(item.nightlyRateUsd, "en")}: ${formatUsdAmount(item.subtotalUsd, "en")}`;
   });
 
+  const cleaningLines: string[] = [];
+  if (estimate.checkoutCleaningFee) {
+    const { mxnAmount, usdAmount, exchangeRate } = estimate.checkoutCleaningFee;
+    const spreadDisplay = `${(exchangeRate.spreadPct * 100).toFixed(2)}%`;
+    cleaningLines.push(
+      `Checkout cleaning fee (${formatMxn(mxnAmount, "en")}): ${formatUsdAmount(usdAmount, "en")}`
+    );
+    cleaningLines.push(
+      `  FX reference: ${exchangeRate.effectiveMxnPerUsd.toFixed(2)} MXN/USD effective (${exchangeRate.midMarketMxnPerUsd.toFixed(2)} mid-market minus ${spreadDisplay} conversion/processing spread; source: ${exchangeRate.source}, date: ${exchangeRate.rateDate})`
+    );
+  }
+
   const chargeLines =
     estimate.additionalCharges.length > 0
       ? [
@@ -1000,11 +1147,11 @@ export function formatStayQuoteForEmail(
           ),
         ]
       : [
-          "Taxes / Additional Fees: None configured online (amount shown is an estimated accommodation subtotal; any applicable details are confirmed by the owners).",
+          "Other Taxes / Fees: None configured online (any other applicable details are confirmed by the owners).",
         ];
 
   const housekeepingLine = options?.housekeepingRequested
-    ? `Optional Weekly Housekeeping: Requested (${formatMxn(config.optionalHousekeepingMxn, "en")} per service, billed separately from USD accommodation subtotal)`
+    ? `Optional Weekly Housekeeping: Requested (${formatMxn(config.optionalHousekeepingMxn, "en")} per service, billed separately from USD stay estimate)`
     : `Optional Weekly Housekeeping: Not requested (available on request for ${formatMxn(config.optionalHousekeepingMxn, "en")} per service)`;
 
   const lines = [
@@ -1019,6 +1166,7 @@ export function formatStayQuoteForEmail(
     ...breakdownLines,
     "-----------------------------------------",
     `Accommodation subtotal: ${formatUsdAmount(estimate.subtotalUsd, "en")}`,
+    ...cleaningLines,
     `Estimated stay cost: ${formatUsd(estimate.estimatedTotalUsd, "en")}`,
     "",
     ...chargeLines,

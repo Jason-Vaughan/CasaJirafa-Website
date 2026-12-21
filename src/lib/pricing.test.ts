@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   PRICING_CONFIG,
   PricingConfig,
+  buildExchangeRateQuote,
   calculateStayPricing,
+  convertMxnToUsd,
   formatCalendarDate,
   formatIsoDateRange,
   formatMxn,
@@ -10,6 +12,7 @@ import {
   formatStayQuoteForEmail,
   formatUsd,
   formatUsdAmount,
+  getDefaultExchangeRateQuote,
   getEasterSundayIso,
   getFirstBlockedNightAfter,
   getOrderedSeasons,
@@ -35,8 +38,37 @@ describe("Seasonal Pricing Configuration & Calculator (SSOT)", () => {
     expect(getStartingNightlyRateUsd()).toBe(85);
     expect(PRICING_CONFIG.additionalCharges).toEqual([]);
     expect(PRICING_CONFIG.airbnbUrl).toBe("https://airbnb.com/h/casa-jirafa");
+    expect(PRICING_CONFIG.mandatoryCheckoutCleaningMxn).toBe(500);
     expect(PRICING_CONFIG.optionalHousekeepingMxn).toBe(500);
+    expect(PRICING_CONFIG.exchangeRate.conversionSpreadPct).toBe(0.0375);
     expect(PRICING_CONFIG.timeZone).toBe("America/Mexico_City");
+  });
+
+  it("applies the 3.75% FX spread (20.00 -> 19.25) and converts mandatory MXN 500 cleaning fee dynamically", () => {
+    const defaultQuote = getDefaultExchangeRateQuote();
+    expect(defaultQuote.midMarketMxnPerUsd).toBe(20);
+    expect(defaultQuote.effectiveMxnPerUsd).toBe(19.25);
+    // 500 / 19.25 = 25.974... -> $26 USD
+    expect(convertMxnToUsd(500, defaultQuote)).toBe(26);
+
+    // Stronger peso (17.50 mid-market -> 16.8438 effective -> 500 / 16.8438 = 29.68 -> $30 USD)
+    const strongerPeso = buildExchangeRateQuote(
+      17.5,
+      "2026-12-20",
+      "frankfurter"
+    );
+    expect(strongerPeso.effectiveMxnPerUsd).toBe(16.8438);
+    expect(convertMxnToUsd(500, strongerPeso)).toBe(30);
+
+    const stay = calculateStayPricing(
+      "2027-11-28",
+      "2027-12-05",
+      PRICING_CONFIG,
+      strongerPeso
+    );
+    expect(stay.subtotalUsd).toBe(815);
+    expect(stay.checkoutCleaningFee?.usdAmount).toBe(30);
+    expect(stay.estimatedTotalUsd).toBe(845);
   });
 
   it("updates both seasonal table display and calculator when config rates or windows change", () => {
@@ -68,34 +100,38 @@ describe("Seasonal Pricing Configuration & Calculator (SSOT)", () => {
   });
 
   describe("Acceptance Criteria: 7-night stays, multi-season, holiday & year boundaries", () => {
-    it("calculates a 7-night high-season stay correctly ($875 USD)", () => {
+    it("calculates a 7-night high-season stay correctly ($875 subtotal + $26 cleaning = $901 USD)", () => {
       const estimate = calculateStayPricing("2027-02-01", "2027-02-08");
       expect(estimate.nights).toBe(7);
       expect(estimate.isMultiSeason).toBe(false);
       expect(estimate.subtotalUsd).toBe(875);
-      expect(estimate.estimatedTotalUsd).toBe(875);
+      expect(estimate.checkoutCleaningFee?.mxnAmount).toBe(500);
+      expect(estimate.checkoutCleaningFee?.usdAmount).toBe(26);
+      expect(estimate.estimatedTotalUsd).toBe(901);
       expect(estimate.breakdown).toEqual([
         { seasonId: "high", nights: 7, nightlyRateUsd: 125, subtotalUsd: 875 },
       ]);
     });
 
-    it("calculates a 7-night low-season stay correctly ($595 USD)", () => {
+    it("calculates a 7-night low-season stay correctly ($595 subtotal + $26 cleaning = $621 USD)", () => {
       const estimate = calculateStayPricing("2027-08-01", "2027-08-08");
       expect(estimate.nights).toBe(7);
       expect(estimate.isMultiSeason).toBe(false);
       expect(estimate.subtotalUsd).toBe(595);
-      expect(estimate.estimatedTotalUsd).toBe(595);
+      expect(estimate.checkoutCleaningFee?.usdAmount).toBe(26);
+      expect(estimate.estimatedTotalUsd).toBe(621);
       expect(estimate.breakdown).toEqual([
         { seasonId: "low", nights: 7, nightlyRateUsd: 85, subtotalUsd: 595 },
       ]);
     });
 
-    it("calculates Nov 28 – Dec 5, 2027 (3 Shoulder + 4 High = $815 USD)", () => {
+    it("calculates Nov 28 – Dec 5, 2027 (3 Shoulder + 4 High = $815 subtotal + $26 cleaning = $841 USD)", () => {
       const estimate = calculateStayPricing("2027-11-28", "2027-12-05");
       expect(estimate.nights).toBe(7);
       expect(estimate.isMultiSeason).toBe(true);
       expect(estimate.subtotalUsd).toBe(815);
-      expect(estimate.estimatedTotalUsd).toBe(815);
+      expect(estimate.checkoutCleaningFee?.usdAmount).toBe(26);
+      expect(estimate.estimatedTotalUsd).toBe(841);
       expect(estimate.breakdown).toEqual([
         {
           seasonId: "shoulder",
@@ -405,7 +441,9 @@ describe("Seasonal Pricing Configuration & Calculator (SSOT)", () => {
       expect(text).toContain("3 nights — Shoulder Season @ $105: $315");
       expect(text).toContain("4 nights — High Season @ $125: $500");
       expect(text).toContain("Accommodation subtotal: $815");
-      expect(text).toContain("Estimated stay cost: $815 USD");
+      expect(text).toContain("Checkout cleaning fee (MXN $500): $26");
+      expect(text).toContain("19.25 MXN/USD effective");
+      expect(text).toContain("Estimated stay cost: $841 USD");
       expect(text).toContain("Optional Weekly Housekeeping: Requested (MXN $500");
     });
   });
