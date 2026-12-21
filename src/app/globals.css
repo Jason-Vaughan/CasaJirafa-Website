@@ -43,13 +43,31 @@ body {
 }
 
 /* Available Tooltip */
-.rdp-day:not(.casa-booked-day):not(.rdp-day_outside):not(.rdp-outside):hover::after {
+.rdp-day:not(.casa-booked-day):not(.casa-checkout-only-day):not(.rdp-day_outside):not(.rdp-outside):hover::after {
   content: 'Available';
   position: absolute;
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
   background: #1c1917;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 50;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+/* Checkout-Only Tooltip */
+.casa-checkout-only-day:not(.rdp-day_outside):not(.rdp-outside):hover::after {
+  content: 'Checkout Only';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #92400e;
   color: #fff;
   padding: 4px 8px;
   border-radius: 4px;
@@ -76,6 +94,21 @@ body {
   pointer-events: none;
   z-index: 50;
   box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+/* Checkout-Only Boundary Day */
+.casa-checkout-only-day {
+  pointer-events: auto !important;
+}
+
+.casa-checkout-only-day button,
+.casa-checkout-only-day .rdp-day_button,
+.casa-checkout-only-day .rdp-button {
+  color: #fcd34d !important;
+  border: 1px dashed #f59e0b !important;
+  border-radius: 9999px !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
 }
 
 /* X marks for disabled days */

@@ -17,19 +17,50 @@
   },
   "condoIntro": {
     "title": "Confort de Style Mexicain",
-    "description": "Idéal pour les longs séjours et le télétravail, Casa Jirafa offre plus de confort et de valeur qu'un petit appartement typique d'une chambre. Prenez vos aises et sentez-vous chez vous dans le centre-ville accessible à pied.",
+    "description": "Un appartement confortable et authentique de style mexicain avec deux chambres offrant une valeur exceptionnelle par rapport aux locations plus petites d'une chambre. Prenez vos aises et sentez-vous chez vous dans le centre-ville accessible à pied.",
     "spacious": {
       "title": "Agencement Spacieux",
-      "desc": "2 chambres, 2 salles de bain complètes, cuisine équipée, buanderie intégrée et parking couvert gratuit."
+      "desc": "Deux chambres séparées, deux salles de bain complètes, cuisine entièrement équipée, lave-linge et sèche-linge dans l'unité et parking couvert attribué gratuit."
     },
     "remote": {
       "title": "Prêt pour le Télétravail",
-      "desc": "Wi-Fi rapide 80/80 Mbps avec Ethernet en option. Climatisation dans les deux chambres."
+      "desc": "Internet rapide 80/80 Mbps avec connectivité Ethernet et climatisation dans les deux chambres pour des séjours prolongés confortables."
     },
     "amenities": {
       "title": "Commodités de Complexe",
-      "desc": "Piscine chauffée pendant les mois d'hiver. Téléviseurs Roku dans le salon et la chambre principale."
-    }
+      "desc": "Piscine chauffée toute l'année, terrasse sur le toit avec vues panoramiques, gestion immobilière sur place et téléviseurs équipés de Roku."
+    },
+    "valueBanner": {
+      "headline": "Plus d'espace. Plus de confort. Plus de Vallarta.",
+      "body": "Profitez d'un appartement entier de deux chambres et deux salles de bain avec tout le confort de la maison, une piscine chauffée toute l'année, des vues panoramiques depuis le toit et un cadre résidentiel paisible au cœur d'El Centro.",
+      "startingRatePrefix": "Les tarifs en réservation directe commencent à seulement ",
+      "startingRateSuffix": " par nuit.",
+      "idealForTitle": "Idéal Pour",
+      "idealFor": [
+        "Deux couples voyageant ensemble",
+        "Amis voyageant ensemble",
+        "Vacanciers en séjour prolongé",
+        "Oiseaux migrateurs (snowbirds)",
+        "Nomades numériques et télétravailleurs"
+      ]
+    },
+    "amenitiesListTitle": "Équipements et Caractéristiques de la Propriété",
+    "amenitiesListSubtitle": "Tout ce dont vous avez besoin pour un séjour sans souci dans un cadre résidentiel calme, en retrait de la rue.",
+    "amenitiesList": [
+      "Piscine chauffée toute l'année",
+      "Ménage hebdomadaire optionnel pour {housekeepingFee} par service",
+      "Gestion immobilière sur place",
+      "Deux chambres séparées et deux salles de bain complètes",
+      "Capacité maximale de quatre voyageurs",
+      "Lave-linge et sèche-linge dans l'unité",
+      "Parking couvert attribué et gratuit",
+      "Cadre résidentiel calme, en retrait de la rue",
+      "Terrasse sur le toit avec vues panoramiques",
+      "Cuisine entièrement équipée",
+      "Internet 80/80 Mbps avec connectivité Ethernet",
+      "Climatisation dans les deux chambres",
+      "Téléviseurs équipés de Roku"
+    ]
   },
   "location": {
     "title": "Le Cœur de El Centro",
@@ -38,44 +69,60 @@
     "mobilityDesc": "Le chemin vers le Malecón comprend un escalier raide sur le dernier tronçon. Bien qu'il offre nos vues spectaculaires, c'est un point à considérer si la mobilité est une préoccupation."
   },
   "pricing": {
-    "title": "Tarifs par Nuit",
-    "subtitle": "La réservation directe vous fait économiser jusqu'à 15 % en frais de plateforme.",
-    "lowSeason": {
-      "title": "Basse Saison",
-      "months": "Mai - Octobre",
-      "price": "125 $",
-      "unit": "/nuit"
-    },
-    "highSeason": {
-      "title": "Haute Saison",
-      "months": "Novembre - Avril",
-      "price": "185 $",
-      "unit": "/nuit"
-    },
-    "holiday": {
-      "title": "Jours Fériés",
-      "months": "Noël / Nouvel An",
-      "price": "250 $",
-      "unit": "/nuit"
-    },
-    "discounts": {
-      "title": "Réductions et Offres",
-      "saveMore": "Économisez Plus",
-      "weekly": {
-        "title": "Séjour Hebdomadaire",
-        "desc": "7+ nuits",
-        "value": "Demander une réduction"
+    "title": "Tarifs et Saisons",
+    "subtitle": "Tarifs saisonniers transparents en réservation directe en USD, par nuit, pour l'appartement entier de deux chambres et deux salles de bain accueillant jusqu'à quatre voyageurs enregistrés.",
+    "perNight": "/ nuit",
+    "entireCondoBadge": "Appartement Entier 2 Ch. / 2 SDB • Jusqu'à 4 Voyageurs Enregistrés • Non Par Personne",
+    "seasons": {
+      "low": {
+        "title": "Basse Saison",
+        "badge": "Meilleurs Tarifs",
+        "description": "Profitez d'un Puerto Vallarta plus calme, d'un climat tropical, de moins de foule et de nos meilleurs tarifs à la nuit."
       },
-      "monthly": {
-        "title": "Séjour Mensuel",
-        "desc": "28+ nuits",
-        "value": "Demander une réduction"
+      "shoulder": {
+        "title": "Saison Intermédiaire",
+        "badge": "Excellent Rapport Qualité-Prix",
+        "description": "Un excellent équilibre entre rapport qualité-prix, climat agréable et moins de visiteurs."
       },
-      "lastMinute": {
-        "title": "Dernière Minute",
-        "desc": "Dans les 7 jours",
-        "value": "Demander une réduction"
+      "high": {
+        "title": "Haute Saison",
+        "badge": "Hiver et Printemps",
+        "description": "La saison populaire d'hiver et de début de printemps à Puerto Vallarta, avec des journées chaudes et un temps généralement plus sec."
+      },
+      "holiday": {
+        "title": "Saison des Fêtes",
+        "badge": "Prioritaire",
+        "description": "Périodes de voyage privilégiées comprenant Noël, le Nouvel An et la Semana Santa.",
+        "upcomingSemanaSantaLabel": "Prochaine Semana Santa :",
+        "footnote": "Les tarifs des fêtes prévalent sur tous les autres tarifs saisonniers. Les dates de la Semana Santa sont calculées dynamiquement chaque année."
       }
+    },
+    "notes": {
+      "title": "Détails des Tarifs et Séjours",
+      "items": [
+        "Tous les tarifs sont en USD, par nuit, pour l'appartement entier de deux chambres et deux salles de bain (jusqu'à quatre voyageurs enregistrés) — et non par personne.",
+        "Les tarifs sont soumis à disponibilité.",
+        "Les réservations couvrant plusieurs saisons sont facturées selon le tarif applicable à chaque nuit.",
+        "Les tarifs de la saison des fêtes prévalent sur tous les autres tarifs saisonniers (Noël, Nouvel An et dates de la Semana Santa calculées chaque année).",
+        "Les tarifs affichés concernent l'hébergement par nuit. Des frais obligatoires de ménage de fin de séjour de {checkoutCleaningFee} (env. {checkoutCleaningUsd}) s'appliquent à chaque séjour. Un ménage hebdomadaire optionnel est disponible pour {housekeepingFee} par service."
+      ]
+    },
+    "directBooking": {
+      "title": "Réservez en Direct et Économisez",
+      "subtitle": "Profitez de nos meilleurs tarifs en réservation directe et d'un service personnalisé lorsque vous réservez directement avec Casa Jirafa.",
+      "benefits": [
+        "Tarifs compétitifs en réservation directe",
+        "Aucuns frais de service de plateforme tierce",
+        "Communication directe avec les propriétaires",
+        "Assistance personnalisée",
+        "Gestion immobilière sur place"
+      ],
+      "cta": "Réservez en Direct et Économisez"
+    },
+    "airbnbBooking": {
+      "title": "Réserver sur Airbnb",
+      "subtitle": "Vous préférez réserver via Airbnb ? Casa Jirafa est également disponible sur Airbnb pour les voyageurs qui préfèrent utiliser sa plateforme de réservation et de paiement. Les tarifs Airbnb peuvent différer de nos tarifs en réservation directe.",
+      "cta": "Réserver sur Airbnb"
     }
   },
   "merch": {
@@ -123,7 +170,7 @@
   },
   "hosts": {
     "title": "Rencontrez vos Hôtes",
-    "p1": "Jason est un ingénieur multimédia professionnel et musicien. Rosie est maquilleuse professionnelle et conseillère en beauté. Nous aimons voyager, la bonne nourriture, la bonne musique, les gens amusants, la plongée et la randonnée.",
+    "p1": "Jason est chef de projet et directeur technique. Rosie est maquilleuse et conseillère en beauté. Nous aimons voyager, la bonne nourriture, la bonne musique, les gens amusants, la plongée et la randonnée.",
     "p2": "Bien que nous travaillions à San Francisco, nous adorons Puerto Vallarta et y venons le plus souvent possible. Nous serons ravis de partager notre expérience et nos connaissances de la région pour que vous profitiez au maximum de votre visite !",
     "badge": "13 Ans d'Expérience d'Hébergement"
   },
@@ -192,19 +239,19 @@
       "title": "Informations Supplémentaires",
       "rooftop": {
         "label": "Toit et Piscine :",
-        "value": "L'accès au toit est disponible jusqu'à 21h00 (pas d'utilisation après 21h). S'il vous plaît, pas de sauts ou de plongeons dans la piscine."
+        "value": "La piscine est ouverte de 9h00 à 22h00 et chauffée toute l'année. L'accès au toit est disponible jusqu'à 21h00 (pas d'utilisation après 21h). S'il vous plaît, pas de sauts ou de plongeons dans la piscine."
       },
       "neighborhood": {
         "label": "Quartier :",
-        "value": "Veuillez respecter nos voisins — il s'agit d'un petit bâtiment résidentiel boutique. Aucune photographie ou tournage commercial n'est autorisé."
+        "value": "Veuillez respecter nos voisins — il s'agit d'un petit bâtiment résidentiel boutique (aucune photographie ou tournage commercial n'est autorisé). Gardez également à l'esprit que vous êtes au Mexique : vous pourrez entendre des chiens aboyer, des coqs chanter et les habitants qui aiment faire la fête. Comme Casa Jirafa est en retrait de la rue, l'endroit est très calme selon les standards locaux par rapport aux autres propriétés du quartier, et nous le trouvons particulièrement paisible et relaxant."
       },
       "manager": {
         "label": "Gérant sur Place :",
         "value": "Notre gérante, Lupe, vous aidera avec les clés et les informations de base pendant votre séjour."
       },
       "cleaning": {
-        "label": "Nettoyage :",
-        "value": "Un service de nettoyage hebdomadaire est fourni. Si vous souhaitez modifier l'horaire, veuillez vous coordonner à l'avance. Les pourboires sont appréciés."
+        "label": "Ménage :",
+        "value": "Des frais obligatoires de ménage de fin de séjour de {checkoutCleaningFee} s'appliquent à chaque séjour. Un service de ménage hebdomadaire optionnel est également disponible pour {housekeepingFee} par service — veuillez vous coordonner à l'avance si vous souhaitez le planifier."
       },
       "grill": {
         "label": "Barbecue :",
@@ -223,12 +270,15 @@
   "booking": {
     "title": "Prêt à réserver votre séjour ?",
     "subtitle": "Consultez notre calendrier en direct ci-dessous pour la disponibilité. Sélectionnez vos dates sur le calendrier et nous les remplirons automatiquement dans votre demande.",
-    "formTitle": "Envoyer une Demande",
+    "formTitle": "Envoyer une Demande de Réservation Directe",
     "labels": {
       "name": "Nom",
       "email": "E-mail",
       "checkin": "Arrivée",
       "checkout": "Départ",
+      "guests": "Nombre de Voyageurs (max. 4)",
+      "guestSingular": "voyageur",
+      "guestPlural": "voyageurs",
       "message": "Message"
     },
     "placeholders": {
@@ -243,6 +293,43 @@
       "error": "Échec de l'envoi : ",
       "unexpected": "Une erreur inattendue s'est produite. Veuillez réessayer.",
       "noDates": "Veuillez d'abord sélectionner vos dates souhaitées sur le calendrier !"
+    },
+    "calendarLegend": {
+      "available": "Disponible",
+      "unavailable": "Indisponible",
+      "checkoutOnly": "Départ uniquement"
+    },
+    "validation": {
+      "invalidDates": "Veuillez saisir des dates d'arrivée et de départ valides.",
+      "pastDate": "La date d'arrivée ne peut pas être dans le passé (heure locale de Puerto Vallarta).",
+      "reversedDates": "La date de départ doit être postérieure à la date d'arrivée.",
+      "minStay": "La durée minimale du séjour est de {minNights} nuit(s).",
+      "unavailableDates": "Les dates sélectionnées comprennent des nuits indisponibles. Veuillez choisir des dates disponibles."
+    },
+    "estimate": {
+      "heading": "VOTRE SÉJOUR",
+      "selectPrompt": "Sélectionnez vos dates d'arrivée et de départ dans le calendrier (ou saisissez-les ci-dessus) pour voir le détail estimé de votre séjour.",
+      "checkinLabel": "Arrivée :",
+      "checkoutLabel": "Départ :",
+      "durationLabel": "Durée :",
+      "nightSingular": "nuit",
+      "nightPlural": "nuits",
+      "subtotalLabel": "Sous-total d'hébergement",
+      "checkoutCleaningLabel": "Frais de ménage de fin de séjour",
+      "fxReferenceTemplate": "Converti à {effectiveRate} MXN/USD effectif ({midMarketRate} taux de base − {spreadPct} % marge de conversion/traitement · {rateDate})",
+      "estimatedTotalLabel": "Coût estimé du séjour",
+      "additionalChargesLabel": "Taxes et frais configurés",
+      "entireCondoNote": "Les tarifs s'entendent pour l'appartement entier, pouvant accueillir jusqu'à quatre voyageurs.",
+      "housekeepingInfoPrefix": "Un ménage hebdomadaire optionnel est disponible pour ",
+      "housekeepingInfoSuffix": " par service.",
+      "housekeepingCheckboxLabel": "Je suis intéressé(e) par le ménage hebdomadaire optionnel",
+      "housekeepingSelectedNote": "Ménage hebdomadaire optionnel demandé (facturé séparément du sous-total d'hébergement en USD).",
+      "priceChangedBanner": "Les tarifs ont été mis à jour depuis l'affichage de ce devis. Veuillez vérifier le nouveau total ci-dessous avant d'envoyer votre demande.",
+      "inquiryDisclaimer": "Ceci est une demande de réservation et non une réservation confirmée. Le tarif final et la disponibilité sont soumis à confirmation des propriétaires."
+    },
+    "airbnbAlternative": {
+      "text": "Vous préférez réserver via Airbnb ? Les tarifs Airbnb peuvent différer de nos tarifs en réservation directe.",
+      "cta": "Réserver sur Airbnb"
     }
   },
   "footer": {
@@ -251,10 +338,12 @@
     "planStay": "Planifiez votre séjour",
     "links": {
       "condo": "L'Appartement",
+      "rates": "Tarifs et Saisons",
       "guidebook": "Guide de Puerto Vallarta"
     },
     "book": "Réserver",
-    "checkAvailability": "Vérifier la Disponibilité et Réserver",
+    "checkAvailability": "Vérifier la Disponibilité et Réserver en Direct",
+    "bookOnAirbnb": "Réserver sur Airbnb",
     "rights": "Casa Jirafa. Tous droits réservés."
   }
 }

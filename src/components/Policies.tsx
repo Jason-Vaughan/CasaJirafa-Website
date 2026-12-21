@@ -1,9 +1,24 @@
 import { cookies } from "next/headers";
 import { getDictionary, Locale } from "@/i18n/dictionaries";
+import { PRICING_CONFIG, formatMxn } from "@/lib/pricing";
+
+/**
+ * Renders the Casa Jirafa House Rules & Policies section.
+ *
+ * @returns Server-rendered policies section.
+ */
 export default async function Policies() {
   const cookieStore = await cookies();
   const locale = (cookieStore.get('NEXT_LOCALE')?.value as Locale) || 'en';
   const dict = await getDictionary(locale);
+  const housekeepingFee = formatMxn(
+    PRICING_CONFIG.optionalHousekeepingMxn,
+    locale
+  );
+  const checkoutCleaningFee = formatMxn(
+    PRICING_CONFIG.mandatoryCheckoutCleaningMxn,
+    locale
+  );
 
   return (
     <section className="py-24 bg-stone-50 border-t border-stone-200">
@@ -67,7 +82,10 @@ export default async function Policies() {
                 <strong className="text-stone-900">{dict.policies.additional.manager.label}</strong> {dict.policies.additional.manager.value}
               </li>
               <li>
-                <strong className="text-stone-900">{dict.policies.additional.cleaning.label}</strong> {dict.policies.additional.cleaning.value}
+                <strong className="text-stone-900">{dict.policies.additional.cleaning.label}</strong>{" "}
+                {dict.policies.additional.cleaning.value
+                  .replace("{checkoutCleaningFee}", checkoutCleaningFee)
+                  .replace("{housekeepingFee}", housekeepingFee)}
               </li>
               <li>
                 <strong className="text-stone-900">{dict.policies.additional.grill.label}</strong> {dict.policies.additional.grill.value}
