@@ -15,7 +15,7 @@ All notable changes to CasaJirafa-Website are documented in this file.
 - Added comprehensive unit, server-action, FX, and component tests covering every pricing, calendar, synchronization, availability, and email acceptance criterion.
 
 ### Changed
-- Removed the word `"professional"` (and ES/FR equivalents) from the Meet Your Hosts bio across `en.json`, `es.json`, and `fr.json`.
+- Updated Meet Your Hosts bio across `en.json`, `es.json`, and `fr.json` to remove `"professional"` and list Jason as a project manager and technical director.
 - Updated property amenity and policy copy across `en.json`, `es.json`, and `fr.json` to reflect the year-round heated pool and optional weekly housekeeping (MXN $500 per service), and removed fixed 15% savings claims.
 - Aligned `ff_rates` default handling in `src/app/[locale]/page.tsx` with `Navbar.tsx` and `FeatureMatrix.tsx` so the "Rates" navigation anchor works reliably on `stage`.
 - Added localized "Rates & Seasons" and "Book on Airbnb" links to `src/components/Footer.tsx`.
