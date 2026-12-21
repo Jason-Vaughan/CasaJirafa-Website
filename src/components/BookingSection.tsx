@@ -37,7 +37,6 @@ interface BookingSectionProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dict: any;
   locale?: string;
-  showRates?: boolean;
   seasonTitles?: Record<SeasonId, string>;
   exchangeRate?: ExchangeRateQuote;
 }
@@ -56,7 +55,6 @@ export default function BookingSection({
   blockedDates,
   dict,
   locale = "en",
-  showRates = true,
   seasonTitles = DEFAULT_SEASON_TITLES,
   exchangeRate,
 }: BookingSectionProps) {
@@ -104,7 +102,7 @@ export default function BookingSection({
 
   // Live seasonal pricing calculation (or server-refreshed estimate after price change)
   const activeEstimate: StayPricingEstimate | null = useMemo(() => {
-    if (!showRates || !validation || !validation.valid) return null;
+    if (!validation || !validation.valid) return null;
     if (
       serverUpdatedEstimate &&
       serverUpdatedEstimate.checkInIso === validation.checkInIso &&
@@ -118,7 +116,7 @@ export default function BookingSection({
       PRICING_CONFIG,
       resolvedExchangeRate
     );
-  }, [showRates, validation, serverUpdatedEstimate, resolvedExchangeRate]);
+  }, [validation, serverUpdatedEstimate, resolvedExchangeRate]);
 
   const estimateCopy = dict.estimate ?? {
     heading: "YOUR STAY",
@@ -467,12 +465,11 @@ export default function BookingSection({
               </div>
 
               {/* YOUR STAY Reservation Summary — Immediately Above Send Inquiry Button */}
-              {showRates && (
-                <div
-                  aria-live="polite"
-                  data-testid="your-stay-summary"
-                  className="rounded-xl border border-stone-600 bg-stone-900/90 p-5 shadow-inner"
-                >
+              <div
+                aria-live="polite"
+                data-testid="your-stay-summary"
+                className="rounded-xl border border-stone-600 bg-stone-900/90 p-5 shadow-inner"
+              >
                   <h4 className="text-xs font-bold uppercase tracking-widest text-[#f39c8a]">
                     {estimateCopy.heading}
                   </h4>
@@ -669,7 +666,6 @@ export default function BookingSection({
                     </div>
                   )}
                 </div>
-              )}
 
               {statusMsg && !priceChangedNotice && (
                 <div

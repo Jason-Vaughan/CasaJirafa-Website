@@ -11,8 +11,6 @@ import { PRICING_CONFIG } from "@/lib/pricing";
  */
 export default async function Footer() {
   const cookieStore = await cookies();
-  const ratesFlag = cookieStore.get("ff_rates")?.value;
-  const showRates = ratesFlag !== "0";
   const locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) || "en";
   const dict = await getDictionary(locale);
   const basePath = `/${locale}`;
@@ -42,16 +40,14 @@ export default async function Footer() {
                   {dict.footer.links.condo}
                 </Link>
               </li>
-              {showRates && (
-                <li>
-                  <Link
-                    href={`${basePath}/#pricing`}
-                    className="text-stone-600 hover:text-stone-900 transition-colors"
-                  >
-                    {dict.footer.links.rates}
-                  </Link>
-                </li>
-              )}
+              <li>
+                <Link
+                  href={`${basePath}/#pricing`}
+                  className="text-stone-600 hover:text-stone-900 transition-colors"
+                >
+                  {dict.footer.links.rates}
+                </Link>
+              </li>
               <li>
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a

@@ -6,12 +6,11 @@ import LanguageSwitcher from "./LanguageSwitcher";
 
 interface MobileNavProps {
   dict: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  showRates: boolean;
   showMerch: boolean;
   basePath?: string;
 }
 
-export default function MobileNav({ dict, showRates, showMerch, basePath = "" }: MobileNavProps) {
+export default function MobileNav({ dict, showMerch, basePath = "" }: MobileNavProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -42,11 +41,9 @@ export default function MobileNav({ dict, showRates, showMerch, basePath = "" }:
           <Link href={`${basePath}/#location`} onClick={() => setIsOpen(false)} className="text-base font-medium text-stone-900">
             {dict.navbar.location}
           </Link>
-          {showRates && (
-            <Link href={`${basePath}/#pricing`} onClick={() => setIsOpen(false)} className="text-base font-medium text-stone-900">
-              {dict.navbar.rates}
-            </Link>
-          )}
+          <Link href={`${basePath}/#pricing`} onClick={() => setIsOpen(false)} className="text-base font-medium text-stone-900">
+            {dict.navbar.rates}
+          </Link>
           {showMerch && (
             <Link href={`${basePath}/#merch`} onClick={() => setIsOpen(false)} className="text-base font-medium text-stone-900">
               {dict.navbar.merch}

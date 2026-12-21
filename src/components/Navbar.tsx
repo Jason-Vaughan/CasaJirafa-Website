@@ -9,9 +9,6 @@ import { getDictionary, Locale } from "@/i18n/dictionaries";
 
 export default async function Navbar() {
   const cookieStore = await cookies();
-  const ratesFlag = cookieStore.get('ff_rates')?.value;
-  const showRates = ratesFlag !== '0';
-  
   const merchFlag = cookieStore.get('ff_merch')?.value;
   const showMerch = merchFlag !== '0';
 
@@ -41,11 +38,9 @@ export default async function Navbar() {
           <Link href={`${basePath}/#location`} className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors">
             {dict.navbar.location}
           </Link>
-          {showRates && (
-            <Link href={`${basePath}/#pricing`} className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors">
-              {dict.navbar.rates}
-            </Link>
-          )}
+          <Link href={`${basePath}/#pricing`} className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors">
+            {dict.navbar.rates}
+          </Link>
           {showMerch && (
             <Link href={`${basePath}/#merch`} className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors">
               {dict.navbar.merch}
@@ -71,9 +66,8 @@ export default async function Navbar() {
         {/* Mobile Nav */}
         <MobileNav 
           dict={dict} 
-          showRates={showRates} 
           showMerch={showMerch} 
-           basePath={basePath} 
+          basePath={basePath} 
         />
       </div>
     </header>

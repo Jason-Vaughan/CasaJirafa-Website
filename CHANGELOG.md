@@ -21,6 +21,9 @@ All notable changes to CasaJirafa-Website are documented in this file.
 - Aligned `ff_rates` default handling in `src/app/[locale]/page.tsx` with `Navbar.tsx` and `FeatureMatrix.tsx` so the "Rates" navigation anchor works reliably on `stage`.
 - Added localized "Rates & Seasons" and "Book on Airbnb" links to `src/components/Footer.tsx`.
 
+### Removed
+- Removed `ff_rates` feature flag from `FeatureMatrix.tsx` and all component conditionals now that seasonal Rates & Calculator are permanently shipped to production.
+
 ## [0.2.2] - 2026-09-16
 
 ### Fixed

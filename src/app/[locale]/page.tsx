@@ -34,10 +34,6 @@ export default async function Home() {
   // Feature flagged off by default for production
   const showMerch = merchFlag === "1";
 
-  const ratesFlag = cookieStore.get("ff_rates")?.value;
-  // Consistent with Navbar and FeatureMatrix on stage (enabled unless explicitly toggled off)
-  const showRates = ratesFlag !== "0";
-
   const locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) || "en";
   const dict = await getDictionary(locale);
   const startingRateFormatted = formatUsd(getStartingNightlyRateUsd(), locale);
@@ -194,13 +190,11 @@ export default async function Home() {
                 <p className="mt-4 text-base leading-relaxed text-stone-600">
                   {dict.condoIntro.valueBanner.body}
                 </p>
-                {showRates && (
-                  <p className="mt-4 text-base font-semibold text-[#c54b34]">
-                    {dict.condoIntro.valueBanner.startingRatePrefix}
-                    {startingRateFormatted}
-                    {dict.condoIntro.valueBanner.startingRateSuffix}
-                  </p>
-                )}
+                <p className="mt-4 text-base font-semibold text-[#c54b34]">
+                  {dict.condoIntro.valueBanner.startingRatePrefix}
+                  {startingRateFormatted}
+                  {dict.condoIntro.valueBanner.startingRateSuffix}
+                </p>
               </div>
 
               <div className="lg:col-span-5 rounded-xl bg-white p-6 border border-stone-200/80 shadow-xs">
@@ -420,7 +414,7 @@ export default async function Home() {
       <Testimonials />
 
       {/* Pricing */}
-      {showRates && <Pricing exchangeRate={exchangeRate} />}
+      <Pricing exchangeRate={exchangeRate} />
 
       {/* House Rules */}
       <Policies />
@@ -430,7 +424,6 @@ export default async function Home() {
         blockedDates={blockedDates}
         dict={dict.booking}
         locale={locale}
-        showRates={showRates}
         seasonTitles={seasonTitles}
         exchangeRate={exchangeRate}
       />
