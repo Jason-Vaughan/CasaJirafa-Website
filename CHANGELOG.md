@@ -4,6 +4,8 @@ All notable changes to CasaJirafa-Website are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Added
 - Centralized seasonal pricing configuration and multi-season stay calculator in `src/lib/pricing.ts` (Low $85 USD, Shoulder $105 USD, High $125 USD, Holiday $175 USD with holiday precedence, dynamic Gregorian Easter computus Semana Santa calculation with configurable `startOffsetDays`/`endOffsetDays` offsets, Puerto Vallarta local-date validation, and shared email quote formatting).
 - Redesigned "Rates & Seasons" section (`src/components/Pricing.tsx`) pulling rates, seasonal date windows, and dynamically computed upcoming Semana Santa dates directly from `PRICING_CONFIG`, with guest-friendly seasonal descriptions, transparent stay disclosures, "Book Direct & Save" benefits, and secondary "Book on Airbnb" option (`https://airbnb.com/h/casa-jirafa`).

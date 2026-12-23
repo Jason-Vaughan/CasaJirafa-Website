@@ -18,10 +18,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- BEGIN:tangleclaw -->
 ## TangleClaw — generated; edits inside the markers are overwritten
+<!-- global-rules-digest: 260eb4d1d256 -->
 
-- **Run `tc capabilities` BEFORE concluding a TangleClaw capability is missing — never improvise one.** The `tc` CLI is on PATH in every TangleClaw-launched pane (verbs: `whoami`, `capabilities`, `sessions`, `message`, `ports`, `docs`, `rules`, `learnings`) and reports absence honestly. A capability assumed instead of checked is how sessions fabricate outcomes. If `tc` is not found, this pane was not launched by TangleClaw — say so rather than guessing. A failed localhost `tc`/`curl` is **not proof of outage** — sandboxes block loopback; get a host-context check before reporting the server down.
+- **Run `tc capabilities` BEFORE concluding a capability is missing — never improvise one.** `tc` is normally on PATH in a launched pane (verbs: `whoami`, `capabilities`, `sessions`, `message`, `control`, `start`, `workload`, `rotation`, `finalize`, `freshness`, `branch`, `ports`, `docs`, `rules`, `learnings`) and reports absence honestly; a capability assumed not checked is how sessions fabricate outcomes. If `tc` is missing, check `TANGLECLAW_API`; a renamed install can break PATH. Use the API with verified launch identity. If context is missing or inconsistent, report it and stop identity-dependent actions — absence of both is unavailable context, not proof of being unmanaged. A failed localhost `tc`/`curl` is **not proof of outage** — sandboxes block loopback; get a host-context check first.
 
 - **Plans are served at a shareable URL.** .tangleclaw/plans/ are served at a shareable URL: GET /api/projects/<projectId>/plans lists each one with the link to hand the operator (tc capabilities shows it with your project id) — hand back that link, never a local file path.
+
+- **Lost your launch context?** If your context was cleared or compacted mid-session, run `tc start review` to re-read the launch context you attested, rules included, before acting. It is read-only: do not re-attest or re-propose. Without a launch sequence, `tc rules` re-reads the project rules.
+
+- **Held or stopped?** A HOLD or STOP from your assignment's authorities is stored by TangleClaw and wins over any earlier go-ahead, even one you read later. `tc control status` shows your lane; acknowledge with `tc control ack <generation>`. While held, TangleClaw refuses its own governed mutations (wrap, commit, push, PR, restart); it cannot block shell `git`/`gh`, so honour the hold there too.
+
+- **Report your workload.** Report your workload with `tc workload set <working|waiting-external|blocked|complete> --clearance <safe-to-clear|do-not-clear|unknown> --summary "<one line>"` at dispatch acceptance, each task transition, the start of any external wait (`--wait ci|review|operator|peer|merge|other`), completion, before wrap and before exit, and again before it expires (30 min working, 120 min otherwise). Coordinators read it with `tc sessions`; a lane with no current receipt reads UNKNOWN, never available.
 
 ## Core Rules (Enforced)
 
@@ -46,6 +53,13 @@ These rules apply to all TangleClaw-managed projects, across all engines. Edit t
 - Keep functions short and single-purpose.
 - Write commit messages that explain *why*, not just what.
 
+## System Specific Info ##
+
+- Human owner nickname is Lord JSON, which is also used as a sentry to make sure rules are being adhered to.
+- Lord JSON primarily operates over a tailscale connected computer browser.  MUST use magic DNS links for any links.  be sure and leave a " " (at least 1 space) after any links so they dont get misformatted.
+- You are on Cursatory (host name)
+- Smoke tests should attempt to be done on the remote computer if possible when needing HITL, otherwise do on your local host.
+
 ## Build Plans & Chunks
 
 Some engines store plans in their own global directory (Claude Code uses `~/.claude/plans/`), so plans get lost across sessions and collide between projects.
@@ -57,7 +71,8 @@ Some engines store plans in their own global directory (Claude Code uses `~/.cla
 - Don't rely on an engine's global plans directory as the cross-session source of truth.
 
 **Rule: Make plans and design docs openable from anywhere, not just as a local file path.** A local file path can't be opened from another machine, and the operator often reads on a different device.
-- When you present a substantial plan, design doc, or reference deliverable, also make it available at a **shareable hosted link** the operator can open from any device — using whatever publishing capability your engine or harness provides.
+- **To the OPERATOR:** When you present a substantial plan, design doc, or reference deliverable to the operator, hand them the **shareable hosted link**, never a bare local file path. Published links must use the MagicDNS format (e.g. `https://cursatory.tail123678.ts.net:8443/plans/<projectId>/<file>.md`). Never use engine-hosted artifact links (like claude.ai artifacts); if the operator clicks it, it must be MagicDNS.
+- **AGENT to AGENT:** When handing off plans or documents to a peer agent on this host, send **BOTH the hosted link AND the canonical absolute local file path**. Peer sessions cannot read the hosted link because it sits behind an authentication gate; they need the local path to read the contents.
 - Keep the **same** link updated in place as the document evolves; don't mint a new link on each edit.
 - The project-local file stays the canonical source; the shared link mirrors it.
 
@@ -93,6 +108,10 @@ When two sessions work related-but-distinct repos (advisor/builder, coordinator/
 
 This avoids merge conflicts, surprise git-log entries, and ambiguity over who owns which commit.
 
+**Rule: Rule Authoring Policy.** The ProjectManager (PM) does NOT author, edit, or rewrite global or session rules. The Builders author and maintain the rules for themselves and the rest of the fleet. If questions arise about rule structure or policy, the Builders consult the Architect directly.
+- Any session that finds a missing, incorrect or conflicting rule reports it to a Builder. The PM may coordinate the assignment.
+- The shared-infrastructure allowance above excludes rule authoring. Its allowance for ports and other TangleClaw config is unchanged.
+
 ## Issues & Feature Requests
 
 GitHub Issues are the canonical place for work outside current scope — searchable, citeable, assignable, and they feed public activity stats.
@@ -118,6 +137,14 @@ Substantive work goes through a feature-branch PR (even solo) — the PR documen
 - The merge strategy (merge commit, squash or rebase) is the methodology layer's call — a project's governance sets it, and this file does not prescribe it.
 - Branch protection still gates: `--auto` waits for a required review, so it only removes the wait once gates clear — it never overrides protection. If auto-merge isn't enabled on the repo, `--auto` errors; enable it (Settings → Pull Requests) or fall back to `gh pr checks <PR#> --watch` + a manual merge.
 
+**Rule: Run `tc branch check <branch>` immediately before retiring a local branch, and proceed only on `safe`.** A local commit exists only while a named ref points at it. A merged PR does not prove that later local commits went upstream (a wrap commit lands after the merge). A remote-tracking ref is only as current as the last fetch. The reflog is not a recovery plan: it expires, and a fresh clone never had it.
+- **Covers:** deleting a local branch (`git branch -d/-D`), `git reset --hard`, removing a worktree, and any checkout normalization that does one of these ("switch to main, fast-forward, delete the stale branch"). This includes instructions a coordinator gives you to do them.
+- **Run it immediately beforehand, in the checkout concerned, one branch at a time.** It fetches and prunes the branch's remote, then reports the branch's commits that exist on no other branch, tag or freshly fetched remote ref, and any worktree holding the branch with its staged, unstaged or untracked dirt. Retire the branch before checking the next one: two branches can each look safe because each holds the only other copy of a commit.
+- **Only `safe` (exit 0) permits deleting the branch.** `preserve` (exit 3) and `unknown` (exit 4) both mean do not delete or reset the branch. Report what the check found, and continue in a separate clean worktree created from the freshly fetched main. Never delete anyway and plan to recover from the reflog. The only thing you may retire on a non-`safe` verdict is a worktree holding the branch, and only by the sequence below.
+- **A branch a worktree still holds always reads `preserve`, so retire the worktree first, this way:** (1) `git -C <tree> status --porcelain --untracked-files=all --ignored` shows nothing you need. `--ignored` matters: `worktree remove` deletes gitignored files (a local plan, an `.env`) without refusing. If it shows anything you need, commit, push or copy it out, and stop. (2) `git worktree remove <tree>`, never with `--force`: without it, git itself refuses a tree with changes or untracked files, though not one with only ignored files, which is why step (1) asks for them. (3) Only then run `tc branch check` on the branch it held, and delete the branch on `safe`.
+- **Before `git reset --hard`, keep what the reset would drop:** the tree must be clean, as in step (1), and the current tip must be pinned under a named branch first (`git branch keep/<branch>-<date>`). That named branch is what makes the reset recoverable. Retire it later through this same rule.
+- **Enforcement is honest, not universal.** `tc branch check` is an engine-neutral check plus this role contract. It needs a TangleClaw-launched pane (`TANGLECLAW_API` set). No shell-level interlock stops a raw `git branch -D`, `reset --hard` or `worktree remove --force` yet, so following this rule is on the session running the command.
+
 ## Releases & Versioning
 
 Substantive milestones become tagged GitHub Releases — permanent citeable URLs that feed public activity.
@@ -125,7 +152,10 @@ Substantive milestones become tagged GitHub Releases — permanent citeable URLs
 **Rule: Tag with semver and create GitHub Releases with CHANGELOG-driven notes.**
 - Semver: MAJOR breaking, MINOR features, PATCH fixes (pre-1.0 may use 0.x freely).
 - After a substantive merge, suggest `git tag -a vX.Y.Z -m "..." && git push --tags`, then `gh release create vX.Y.Z --notes-from-tag` (or `-F <notes-file>` for curated CHANGELOG notes).
-- Keep `CHANGELOG.md` in Keep a Changelog format: each merged PR adds to `[Unreleased]`; releases promote those entries to a dated section.
+
+**Rule: Update CHANGELOG.md by the project's OWN convention — never invent one.** Detect it first: `changelog.d/` fragments, a convention CLAUDE.md/CONTRIBUTING.md names, a nested per-package changelog (log against the package touched), or a tracked root `CHANGELOG.md` in Keep a Changelog format.
+- **Never create an untracked root `CHANGELOG.md` stub just because the rule names it** — no tracked changelog means the project hasn't opted in.
+- **If none exists or the destination is ambiguous, safely no-op and say why**, rather than guess or stay silent.
 
 **Rule: TC's `version-bump` wrap step picks the bump level from `[Unreleased]` content — author entries under the subsection that produces the intended bump.**
 
@@ -170,13 +200,61 @@ TangleClaw is the central port registry for every project on this machine — re
 - **Register before binding** to a port (dev server, database, API, etc.).
 - **Check for conflicts** before claiming a port — another project may already own it. The
   registry now enforces this: claiming a port another project holds returns **409**, it does
-  not silently take it.
+  not silently take it. On this machine it also asks the OS: a port with a listener that no
+  lease records returns **409 `PORT_IN_USE`** naming the process.
+- **Send `host`** when the service is not on this machine. Leases are keyed on `(host, port)`,
+  every route defaults `host` to `localhost`, and the same port number can belong to different projects
+  on different hosts.
 - **Release** a port once it's no longer needed (service stopped, teardown, cleanup).
 - **Declare `reach`** when the service is meant to be reachable beyond loopback. A service that
   binds `127.0.0.1` is already stating its intent; `reach` is where another process can read it.
   TangleClaw's Caddyfile divergence check cross-references it, so a proxy fronting a port whose
   owner meant it to stay local is reported rather than silently accepted. A lease with no `reach`
   is treated as `loopback` and never as permission to expose the port.
+- **Before any machine-wide ingress mutation** — `tailscale serve`, `tailscale funnel`, binding
+  `80`/`443` directly, installing a LaunchDaemon that fronts traffic — check what the machine
+  already serves (`tailscale serve status --json`, or the equivalent for the mechanism in use)
+  and record the claim (`porthub.claimIngressRoute`, see below) **before** running the command.
+  PortHub cannot intercept these — they claim a route on the machine's tailnet identity, not a
+  local port a lease probe can see — so this is the preflight check that stands in for
+  enforcement it cannot do (#815, the 2026-07-31 incident this would have prevented: a `serve`
+  invocation displaced the Caddy front door and cut remote access to every tab).
+
+### Machine-Wide Ingress Claims
+
+A port lease answers "is this local port bound?" `tailscale serve`/`funnel` claims something
+PortHub's leases cannot see: a route on the machine's tailnet identity (a hostname and port),
+machine-wide, for every consumer of that hostname — not a listener any lease probe can find.
+
+This is **reservation, not enforcement** — PortHub cannot intercept `tailscale serve`, and a
+registry that appeared to guarantee something it cannot would be worse than one that honestly
+records intent (#815). Before claiming a route, running `porthub.listIngressClaims()` or
+checking `GET /api/ports` (`reach: 'tailnet'` leases whose `service` starts `ingress-claim:`) is
+how a session answers "who already holds this hostname/port?" before running the command that
+claims it:
+
+```js
+const porthub = require('./lib/porthub');
+
+// Record the claim BEFORE running `tailscale serve --bg --yes --https=8444 3330`.
+porthub.claimIngressRoute({
+  host: 'cursatory.tail123678.ts.net',  // the tailnet hostname — never a loopback spelling
+  port: 8444,                           // the externally visible ingress port
+  project: 'my-project',
+  mode: 'serve',                        // or 'funnel'
+  backedBy: { host: 'localhost', port: 3330 },  // the local service it proxies to, if known
+  description: 'why this route exists'
+});
+
+porthub.listIngressClaims();            // who holds what, machine-wide
+porthub.releaseIngressRoute({ host: '...', port: 8444, project: 'my-project' });
+```
+
+A different project's live claim on the same `(host, port)` is refused (`code:
+'INGRESS_CLAIM_CONFLICT'`) unless `force` is set, the same mental model as a port conflict. This
+is bookkeeping only: nothing here runs `tailscale serve`, checks that it is still running, or
+stops anyone from running it unclaimed — the claim is only as current as the session that
+recorded it.
 
 ### Port Ranges Convention
 - **3100-3199**: TangleClaw infrastructure (ttyd, server) — do not use
@@ -186,11 +264,22 @@ TangleClaw is the central port registry for every project on this machine — re
 
 ### Authentication
 
-When the operator has enabled the M2M service-token gate (AUTH-4), every `/api/ports*` call needs `Authorization: Bearer <token>` (else `401`). TC injects the header with the live token below this guide — copy it onto each request. Off by default (no token needed). Rotating the token invalidates the old one — relaunch to pick up the new value.
+When the operator has enabled the M2M service-token gate (AUTH-4), every `/api/ports*` call needs `Authorization: Bearer <token>` (else `401`). Where this guide sits in a file the project COMMITS, the live token is deliberately not beside it — fetch it from `$TANGLECLAW_API/api/service-token` (#1619). In an engine-private config TC still injects the header with the live token below this guide. Off by default (no token needed). Rotating the token invalidates the old one — relaunch to pick up the new value.
+
+### Identify Your Session
+
+Every call that changes a lease (`lease`, `release`, `heartbeat`) must say who is asking, with the two headers TangleClaw exports into every pane it launches:
+
+```
+x-tangleclaw-project-id: $TANGLECLAW_PROJECT_ID
+x-tangleclaw-launch-id: $TANGLECLAW_LAUNCH_ID
+```
+
+Without them the call is refused with `403 LAUNCH_BINDING_REQUIRED`. A launch that has ended, or that a newer session of the same project has replaced, gets `403 LAUNCH_BINDING_INVALID`: relaunch the session. Reading `GET /api/ports` needs neither header. A service that is not a TangleClaw session identifies itself with the service token instead, which these calls accept only while the operator has that gate enabled.
 
 ### API Operations
 
-All calls are JSON. The API base URL is injected **below this guide**; use it as-is — its scheme already reflects what the server serves (plain `http://` under `ingressMode: caddy` or with no certificates, else `https://`; don't "upgrade" it). For a mkcert `https://` URL, pass `curl -k` or trust the mkcert root CA.
+All calls are JSON. In an engine-private config the API base URL is injected **below this guide**; in a committed carrier it is not written at all — read `$TANGLECLAW_API`, which your launch exported (#1619). Either way use it as-is: its scheme already reflects what the server serves (plain `http://` under `ingressMode: caddy` or with no certificates, else `https://`; don't "upgrade" it). For a mkcert `https://` URL, pass `curl -k` or trust the mkcert root CA.
 
 ```
 # Check what's taken (before picking a port)
@@ -201,9 +290,13 @@ GET /api/ports
 # "reach" declares how far the service is MEANT to be reachable —
 # "loopback" (default) | "tailnet" | "lan". Omitting it means loopback on EVERY
 # write, renewals included, so restate a wider reach each time you re-register.
-# Returns 201 on success, or 409 if another project already holds the port.
+# Returns 201 on success, or 409 if another project already holds the port or an
+# unleased process is listening on it. Already started the service yourself? Add
+# "adoptListener": true to say the listener is yours.
+# "ownerKind": "external" records an owner that is not a TangleClaw project (a
+# brew services database); an omitted ownerKind keeps whatever the lease had.
 POST /api/ports/lease
-{ "port": 3200, "project": "my-project", "service": "dev-server", "permanent": true, "reach": "loopback" }
+{ "port": 3200, "host": "localhost", "project": "my-project", "service": "dev-server", "permanent": true, "reach": "loopback" }
 
 # Register a temporary port (expires after TTL unless heartbeated)
 POST /api/ports/lease
@@ -211,14 +304,16 @@ POST /api/ports/lease
 
 # Release a port when done. Always send your own "project": ownership is verified
 # when present — releasing a port a DIFFERENT project still holds returns 409
-# (add "force": true to override). Omitting "project" skips the check.
+# (add "force": true to override). Omitting "project" skips the check. Omitting
+# "host" means localhost, and is refused with 400 HOST_REQUIRED when another host
+# also leases that port.
 POST /api/ports/release
-{ "port": 3200, "project": "my-project" }
+{ "port": 3200, "host": "localhost", "project": "my-project" }
 
 # Heartbeat to keep a TTL lease alive. Send "project" too: renewing another
 # project's lease returns 409.
 POST /api/ports/heartbeat
-{ "port": 4000, "project": "my-project" }
+{ "port": 4000, "host": "localhost", "project": "my-project" }
 ```
 
 ### When to Register / Release
@@ -237,6 +332,18 @@ Claiming a port another project holds returns **409** with the current owner:
 
 **Pick a different port in the same range.** That is the answer in almost every case — the
 owner in the response tells you who has it without a second call.
+
+A port with a listener but no lease returns **409** `PORT_IN_USE` with the process instead of
+an owner (`"listener": { "port", "pid", "command" }`). The same rule applies: pick another
+port, unless that listener is your own service, in which case repeat with
+`"adoptListener": true`. That flag is separate from `force`, which takes over another project's
+lease. `GET /api/ports` lists these unleased listeners as `systemPorts`, including ones owned by
+root or other users. `command` is `null` for a listener the machine cannot name, and `pid` is
+`null` too where it is unknown, which is always the case on Linux for a listener this user does not
+own. A 201 carries
+`listenerCheck`, which says what the check found: `clear`, `adopted`, `renewal`, `takeover`,
+`not-local` (another host, which this machine cannot see), or `unavailable` (lsof could not run,
+so the port was granted unchecked).
 
 Re-leasing a port **your own project** already holds is a renewal, not a conflict: it
 succeeds normally, so idempotent re-registration on every boot needs no special handling.
@@ -257,23 +364,43 @@ binds the caller to the project name it sends, so a caller that supplies someone
 can still act on their lease. Treat release as the destructive call it is: send your `project`,
 and release only ports your own project holds.
 
-**TangleClaw API base URL**: `http://localhost:3102`
+**TangleClaw API base URL**: read it from the `TANGLECLAW_API` environment variable your launch exported (`tc whoami` prints it too). It is deliberately not written here: this file is tracked in git and shared by every checkout, while the origin is per install.
 
 ## Medusa Switchboard
 
-You can exchange messages with other TangleClaw sessions. TangleClaw already runs your WebSocket listener — do NOT register your own for this workspace (two consumers on one id fight over the queue).
+- TangleClaw runs your listener — do NOT open your own. Context, not a task: participate when a message arrives or when asked.
+- Routes, with `<base>` = `<api>/api/sessions/<project-name>`:
+- inbox `GET <base>/medusa/messages`; mark handled `POST <base>/medusa/read` with `{"ids": ["<id>", ...]}`;
+- send (initiate or respond) `POST <base>/medusa/send` with `{"to": "<workspace-id>", "message": "..."}`;
+- every write (`/read`, `/send`, `/exchanges/.../close`) is refused without your launch headers, `x-tangleclaw-launch-id: $TANGLECLAW_LAUNCH_ID` and `x-tangleclaw-project-id: $TANGLECLAW_PROJECT_ID`; `tc message` sends them for you;
+- a coordinator (Architect, ProjectManager) bound to a rotation epoch (#2032) is answered only when the call also carries `x-tangleclaw-engine-thread`; only `tc message ...` sends that header, so a raw call following the routes above is refused once that coordinator has rotated — use `tc message` there, never a bare `curl`/`fetch`;
+- peers `GET <base>/medusa/roster`; why a peer has not picked up `GET <base>/medusa/peers/<workspace-id>`.
+- Resolve both placeholders at run time — they are launch facts, not repository facts, and this file is shared by every checkout:
+- `<api>` — the `TANGLECLAW_API` your launch exported.
+- `<project-name>` — `tc whoami`, or GET `$TANGLECLAW_API/api/tc/whoami?projectId=<id>&workspaceId=<workspace>` with BOTH values from your launch env, URL-encoded. Sending only `projectId` makes the switchboard capability report itself disabled for a session that has it.
+- URL-encode the name into the path too: names may contain spaces.
+- whoami ECHOES the workspace you claim — it does not validate it. Check that what comes back is the identity you were launched with (`TANGLECLAW_PROJECT_ID`, `TANGLECLAW_WORKSPACE_ID`); if the project id, name or workspace disagrees with your launch env, stop and report it rather than acting on either. What it does check is your launch id: a `tc whoami` that does not read `Launch binding: verified` means stop and report that too.
+- Never substitute a name read from a committed file, inferred from the directory, or remembered from another session: if it resolves it addresses someone else's queue. If the launch context is missing or inconsistent, say so and refuse rather than guess.
+- The INITIATOR closes an exchange, so a message you do not answer leaves the sender blocked. Reply over the same channel rather than printing into your own pane — the sender cannot see it.
+- If you cannot continue without an answer, send with `"priority": "blocking"` (it needs your launch headers; `tc message send --priority blocking` sends them) so an unanswered message escalates instead of waiting silently. Answer one with `"inReplyTo": "<message-id>"`. A message that needs a reply stays open until you close it with `POST <base>/medusa/exchanges/<exchange-id>/close` (`tc message close`); one that needs none closes when its recipient acknowledges it.
+- The peer route returns the wake monitor's latest reason code for a peer on this host, with its `meaning` (`local: false` for one it cannot see).
+- Reply with `tc message send --in-reply-to <message-id> <workspace-id> "<reply>"` (a raw send carrying `inReplyTo` needs your launch headers, or it is refused), BEFORE you mark the message handled; `tc message owed` lists what you still owe. Never use `/clear` as an acknowledgement.
 
-**This is context, not a task.** Do not check the inbox or explore the switchboard unprompted — participate when a message actually arrives (TangleClaw nudges you), or when the operator asks.
+## Chunk-Boundary Protocol v1.0.0 (#1889)
 
-| | |
+_Digest `a3907634ea5a` -- for diagnosing which version of this text a session loaded._
+
+A Chunk is complete only once a **durable receipt** records it, not a conversational acknowledgment that can be lost or bypassed. A receipt requires, together: the exact completed commit, this project's own verification evidence, a durable plan checkpoint, reflection-gate and child-accounting completion, and -- the one piece nothing else can substitute for -- **the Builder's own acknowledgment**. A PM assertion alone, or automatic context compaction, never creates or completes one.
+
+| Lifecycle step | What it means |
 |---|---|
-| inbox | `GET http://localhost:3102/api/sessions/CasaJirafa-Website/medusa/messages` |
-| mark handled | `POST http://localhost:3102/api/sessions/CasaJirafa-Website/medusa/read` — `{"ids": ["<id>", ...]}`; they leave the inbox |
-| send (initiate or respond) | `POST http://localhost:3102/api/sessions/CasaJirafa-Website/medusa/send` — `{"to": "<workspace-id>", "message": "..."}` |
-| peers | `GET http://localhost:3102/api/sessions/CasaJirafa-Website/medusa/roster` |
-| why a peer has not picked up | `GET http://localhost:3102/api/sessions/CasaJirafa-Website/medusa/peers/<workspace-id>` — the wake monitor's latest reason code for a peer on this host, with its `meaning` (`local: false` for one it cannot see) |
+| `compact` | Continuity/pressure relief inside active work. Never advances the Train. |
+| `/clear` | A planned boundary, taken only once the Chunk's receipt exists and is complete. |
+| `wrap` | Closes the Train lifecycle. Release/merge/deploy authority is separately governed. |
 
-**The initiator closes an exchange**, so a message you do not answer leaves the sender blocked. Reply over the same channel rather than printing into your own pane — the sender cannot see your pane.
+**If you are the Project Manager:** before dispatching Chunk N+1 to a lane, its receipt for Chunk N must exist and read `ready_after_clear` -- `lib/chunk-boundary.js#validateNextChunkDispatch` is the one place that checks this honestly; do not dispatch around a HOLD it returns.
+
+**If you are the Builder:** independently refuse a Chunk N+1 dispatch that cites no valid prior-chunk receipt, even if the PM asserts the prior chunk is done -- the receipt, not the assertion, is what the next session (yours or a fresh one) can actually trust after a restart.
 
 ## Shared Documents
 
@@ -285,11 +412,24 @@ A **group** links related projects (e.g. "backend services"). Each group can hav
 
 ### Authentication
 
-When the M2M service-token gate (AUTH-4) is on, every `/api/shared-docs*` call and a group's `/sync` need `Authorization: Bearer <token>` (else `401`); TC injects the header with the live token below this guide. Off by default. Rotating the token invalidates the old one — relaunch to refresh.
+When the M2M service-token gate (AUTH-4) is on, every `/api/shared-docs*` call and a group's `/sync` need `Authorization: Bearer <token>` (else `401`). In a committed carrier the live token is deliberately absent — fetch it from `$TANGLECLAW_API/api/service-token` (#1619); in an engine-private config TC injects it below this guide. Off by default. Rotating the token invalidates the old one — relaunch to refresh.
+
+### Identify Your Project
+
+Send your project binding as two headers on every shared-docs and groups request:
+
+```
+x-tangleclaw-project-id: $TANGLECLAW_PROJECT_ID
+x-tangleclaw-launch-id: $TANGLECLAW_LAUNCH_ID
+```
+
+TangleClaw exports both variables into every pane it launches, whatever the engine. They identify which project is asking: the launch id names your live session, and the project claim must agree with it. They are required: a shared-docs or groups request without them is refused with `403`, and with them you can read and change documents only in the groups your project belongs to — on these routes, another project's group or document answers `404`, as if it did not exist. Changing a document's registration (its file path, name or injection settings) or deleting it, and creating, changing or deleting a group or its members, are the operator's alone (`403 OPERATOR_ONLY`): ask the operator. Editing a document's contents is not a registration change; lock it first. With `curl`, that is `-H "x-tangleclaw-project-id: $TANGLECLAW_PROJECT_ID" -H "x-tangleclaw-launch-id: $TANGLECLAW_LAUNCH_ID"`. A pane with no `TANGLECLAW_LAUNCH_ID` predates launch binding: relaunch the session.
+
+**Send `groupId`** when listing documents, to name the group you mean. Without it the list holds the documents of every group your project is in, never another project's. To find your group's id, `GET /api/groups` lists the groups your project is in.
 
 ### API Operations
 
-All calls are JSON; the API base URL is injected **below this guide**.
+All calls are JSON and carry the two binding headers above. In an engine-private config the API base URL is injected **below this guide**; in a committed carrier read `$TANGLECLAW_API` instead (#1619).
 
 ```
 # List docs available to your project
@@ -299,18 +439,39 @@ GET /api/shared-docs?groupId=<group-id>
 POST /api/shared-docs
 { "groupId": "<group-id>", "name": "NETWORK", "filePath": "/path/to/NETWORK.md", "injectIntoConfig": true, "injectMode": "reference" }
 
-# Lock before editing (prevents concurrent edits), then unlock after
+# Lock before editing a document's contents (prevents concurrent edits), then unlock after.
+# sessionId and projectName must be your own: the session and project your launch binding
+# verifies (`tc whoami` prints both), else 403 LOCK_CALLER_MISMATCH. ttlMinutes is optional,
+# a whole number from 1 to 120 (default 30), else 400. A lock cannot be renewed.
 POST /api/shared-docs/<doc-id>/lock
-{ "sessionId": <session-id>, "projectName": "my-project" }
+{ "sessionId": <your-session-id>, "projectName": "my-project", "ttlMinutes": 30 }
 DELETE /api/shared-docs/<doc-id>/lock
 
 # Re-scan a group's shared directory for new files
 POST /api/groups/<group-id>/sync
+
+# Read a document's recorded revisions after a seq (author, changed rows, notice outcomes, latest, gap)
+GET /api/shared-docs/<doc-id>/events?since=<seq>
+
+# Read every member's notice setting; set your own ("mute", "subscribe" or "default"), per doc or per group
+GET /api/shared-docs/<doc-id>/notices
+POST /api/shared-docs/<doc-id>/notices
+{ "setting": "mute" }
+POST /api/groups/<group-id>/notices
+{ "setting": "subscribe" }
 ```
 
 ### Lock Etiquette
 
-Lock before editing a shared doc and unlock after, so other sessions can access it. Locks expire after **30 minutes** if not released; sessions auto-release all locks on wrap or kill.
+Lock before editing a shared doc's contents and unlock after, so other sessions can access it. Locks expire after **30 minutes** if not released; sessions auto-release all locks on wrap or kill.
+
+### Attested Edits
+
+TangleClaw records every revision it observes of a shared document. A revision's author is `unknown` unless the writer attests it: lock, `tc docs base <doc>` (save the digest it prints), edit the file as usual, `tc docs attest <doc> --base <saved digest>`, unlock. The attestation is refused (`409`) unless your session holds the lock and the edit followed your saved base with nothing observed in between; never re-take a base to make it pass. Attested authorship proves the lock holder named its base, not who typed the bytes.
+
+### Change Notices
+
+A `shared_doc_updated` notice is sent by rule, not to everyone: the owners of the rows an **attested** author changed (a row whose first cell is a member project's name), and the members that subscribed; never the attested author. An unattested write or a prose edit reaches subscribers only. Set yours with `tc docs subscribe|mute|default <doc>` (or `--group <group>`); a doc setting overrides its group's. A mute touches these notices only, never direct mail, replies or HOLD/STOP. Missed one, or offline? `GET /api/shared-docs/<doc-id>/events?since=<seq>` is the record.
 
 ## Session Memory
 
